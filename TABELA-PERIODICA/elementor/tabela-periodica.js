@@ -199,7 +199,7 @@ var SRC='https://raw.githubusercontent.com/kauabrunetti/TABELA-PERIODICA/main/TA
 var D,lastIdx,last;
 function prep(){D=DATA.dates.map(function(s){var p=s.split('-').map(Number);return{y:p[0],m:p[1]-1,d:p[2],dt:new Date(p[0],p[1]-1,p[2])}});lastIdx=D.length-1;last=D[lastIdx]}
 prep();
-var st={view:'mensal',ccy:'BRL',month:last.m,sel:[],span:'ano'};
+var st={view:'mensal',ccy:'BRL',month:last.m,sel:[],span:'10'};
 function ret(a,i0,i1){var f=DATA.fx[i1]/DATA.fx[i0];if(a.fx)return st.ccy==='BRL'?f-1:1/f-1;var l=DATA.levels[a.id][i1]/DATA.levels[a.id][i0];if(a.ccy==='USD')return st.ccy==='BRL'?l*f-1:l-1;return st.ccy==='BRL'?l-1:l/f-1}
 function hret(a,y){var k=HIST.years.indexOf(y);var f=HIST.ptax[y]/HIST.ptax[y-1];if(a.fx)return st.ccy==='BRL'?f-1:1/f-1;var r=1+HIST.ret[a.id][k]/100;return st.ccy==='BRL'?r-1:r/f-1}
 function hasHist(a){return a.fx||!!HIST.ret[a.id]}
@@ -273,7 +273,7 @@ function render(){
   el.onmouseleave=function(){tip.style.opacity=0};
   el.onclick=function(){var id=el.dataset.id,i=st.sel.indexOf(id);if(i>=0)st.sel.splice(i,1);else{if(st.sel.length>=3)st.sel.shift();st.sel.push(id)}render()};
  });
- var titles={semanal:'Semanal · '+MESES[st.month]+' de '+last.y,mensal:'Mensal · '+last.y,acum:'Acumulado no ano',anual:st.span==='ano'?'Anual':'Anual · '+(st.span==='10'?'10 anos':'5 anos')};
+ var titles={semanal:'Semanal · '+MESES[st.month]+' de '+last.y,mensal:'Mensal · '+last.y,acum:'Acumulado no ano',anual:'Anual · '+(last.y-10)+'–'+last.y};
  $('#clr').hidden=!st.sel.length;
  $('#wlk').style.display=(st.ccy==='BRL'&&st.view!=='semanal')?'':'none';
  $('#note').textContent=(st.view==='anual'&&st.span!=='ano')?'Ouro e bitcoin ficam de fora nesta visão porque não têm histórico completo no período. A coluna Total inclui '+last.y+' até '+dm(last)+'. Passe o mouse em um bloco para ver a média ao ano.':'';
@@ -291,8 +291,8 @@ function months(){
  $('#months').innerHTML=M3.map(function(m,i){return '<button data-m="'+i+'" aria-pressed="'+(st.month===i)+'"'+(avail.indexOf(i)>=0?'':' disabled')+'>'+m+'</button>'}).join('');
  $$('#months button').forEach(function(b){b.onclick=function(){st.month=+b.dataset.m;months();render()}});
 }
-$$('#view button').forEach(function(b){b.onclick=function(){st.view=b.dataset.v;$$('#view button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('#monthCtl').hidden=st.view!=='semanal';$('#yearCtl').hidden=st.view!=='anual';render()}});
-function spans(){var y=last.y,L=[['ano','Ano a ano'],['5','5 anos · '+(y-5)+'–'+y],['10','10 anos · '+(y-10)+'–'+y]];
+$$('#view button').forEach(function(b){b.onclick=function(){st.view=b.dataset.v;$$('#view button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});$('#monthCtl').hidden=st.view!=='semanal';$('#yearCtl').hidden=true;render()}});
+function spans(){var y=last.y,L=[['10','10 anos · '+(y-10)+'–'+y],['5','5 anos · '+(y-5)+'–'+y]];
  $('#spans').innerHTML=L.map(function(o){return '<button data-s="'+o[0]+'" aria-pressed="'+(st.span===o[0])+'">'+o[1]+'</button>'}).join('');
  $$('#spans button').forEach(function(b){b.onclick=function(){st.span=b.dataset.s;spans();render()}})}
 $('#clr').onclick=function(){st.sel=[];render()};
