@@ -195,7 +195,7 @@ var IND={"asof":"14/12/2026","selic":13.75,"ipca12":4.82,"ipca12ref":"nov/26","p
 function pad(n){return String(n).padStart(2,'0')}
 var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 var M3=MESES.map(function(m){return m.slice(0,3)});
-var SRC='https://raw.githubusercontent.com/kauabrunetti/TABELA-PERIODICA/main/data/data.json';
+var SRC='https://raw.githubusercontent.com/kauabrunetti/TABELA-PERIODICA/main/TABELA-PERIODICA/data/data.json';
 var D,lastIdx,last;
 function prep(){D=DATA.dates.map(function(s){var p=s.split('-').map(Number);return{y:p[0],m:p[1]-1,d:p[2],dt:new Date(p[0],p[1]-1,p[2])}});lastIdx=D.length-1;last=D[lastIdx]}
 prep();
@@ -297,8 +297,8 @@ function spans(){var y=last.y,L=[['ano','Ano a ano'],['5','5 anos · '+(y-5)+'�
  $$('#spans button').forEach(function(b){b.onclick=function(){st.span=b.dataset.s;spans();render()}})}
 $('#clr').onclick=function(){st.sel=[];render()};
 function nf(v,d){return v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
-function drawInd(){$('#ind').innerHTML=[['Selic meta',nf(IND.selic,2)+'%','ao ano'],['IPCA 12 meses',nf(IND.ipca12,2)+'%','até '+IND.ipca12ref],['Dólar (PTAX)','R$ '+nf(IND.ptax,4),'venda'],['Ibovespa',nf(Math.round(IND.ibov),0),'pontos'],['S&P 500',nf(IND.spx,0),'pontos'],['Treasury 10 anos',nf(IND.ust10,2)+'%','título americano']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b><i>'+x[2]+'</i></div>'}).join('');;
-$('#indnote').textContent='Indicadores de '+IND.asof+' · Banco Central, B3, S&P Dow Jones (via FRED) e Tesouro dos EUA.';}
+function drawInd(){$('#ind').innerHTML=[['Selic meta',nf(IND.selic,2)+'%','ao ano'],['IPCA 12 meses',nf(IND.ipca12,2)+'%','até '+IND.ipca12ref],['Dólar (PTAX)','R$ '+nf(IND.ptax,4),'venda'],['Ibovespa',nf(Math.round(IND.ibov),0),'pontos'],['S&P 500 no ano',(function(){var a=ASSETS.filter(function(x){return x.id==='SPX'})[0],v=DATA.levels.SPX[lastIdx]/DATA.levels.SPX[0]-1;return fmt(v)})(),'em reais'],['Treasury 10 anos',nf(IND.ust10,2)+'%','título americano'+(IND.ust10data?' · '+IND.ust10data:'')]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b><i>'+x[2]+'</i></div>'}).join('');;
+$('#indnote').textContent='Indicadores de '+IND.asof+' · Banco Central, B3 e Tesouro dos EUA.';}
 drawInd();
 $$('#ccy button').forEach(function(b){b.onclick=function(){st.ccy=b.dataset.c;$$('#ccy button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
 $('#disc').textContent='Retornos totais dos índices, brutos de impostos e taxas. Semanas de segunda a sexta, atribuídas ao mês com a maior parte dos dias. S&P 500, ouro e bitcoin pela cotação de ETFs na B3, em reais. Linha d’água: inflação (IPCA) do período; no mês em andamento, aparece quando o IPCA é divulgado. Rentabilidade passada não é garantia de rentabilidade futura. Material informativo, não constitui recomendação de investimento.';
