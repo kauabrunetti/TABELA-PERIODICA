@@ -128,9 +128,18 @@ def cotahist(nome, codigos):
 
 # ---------------------------------------------------------------- EUA
 def fred_sp500():
-    txt = baixar('https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500').decode()
-    ult = [l.split(',') for l in txt.strip().splitlines()[1:] if l.split(',')[1] not in ('.', '')]
-    return dt.date.fromisoformat(ult[-1][0]), float(ult[-1][1])
+    """Fechamento do S&P 500 (pontos). FRED primeiro; se não responder, Yahoo Finance."""
+    try:
+        txt = baixar('https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500', tentativas=2, timeout=25).decode()
+        ult = [l.split(',') for l in txt.strip().splitlines()[1:] if l.split(',')[1] not in ('.', '')]
+        return dt.date.fromisoformat(ult[-1][0]), float(ult[-1][1])
+    except Exception as e:
+        print('  FRED indisponível, usando Yahoo Finance:', e)
+    js = json.loads(baixar('https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=10d&interval=1d', tentativas=2, timeout=25))
+    r = js['chart']['result'][0]
+    pares = [(t, c) for t, c in zip(r['timestamp'], r['indicators']['quote'][0]['close']) if c]
+    t, c = pares[-1]
+    return dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), float(c)
 
 def treasury_10a(hoje):
     ref = hoje.replace(day=1)
@@ -268,11 +277,15 @@ def main():
     # ---- checagens
     erros = []
     for k, arr in D['levels'].items():
-        lim = 0.35 if k == 'BTC' else 0.2
+        # quedas/altas reais fortes acontecem (ex.: SMLL -26,9% em 26/10/2026); só barra o absurdo
+        lim = 0.6 if k == 'BTC' else 0.4
         for j in range(1, len(arr)):
-            if arr[j] <= 0 or abs(arr[j] / arr[j - 1] - 1) > lim:
+            v = abs(arr[j] / arr[j - 1] - 1) if arr[j - 1] > 0 else 9
+            if arr[j] <= 0 or v > lim:
                 erros.append(f'{k}: salto suspeito em {D["dates"][j]} ({arr[j - 1]} → {arr[j]})')
                 break
+            if v > 0.15 and j == len(arr) - 1:
+                AVISOS.append(f'{k}: variação de {v:.1%} no último pregão, conferir')
         atraso = (ult - dt.date.fromisoformat(D['asof'][k])).days
         if atraso > 10:
             erros.append(f'{k}: último dado em {D["asof"][k]}, {atraso} dias antes do último pregão')
