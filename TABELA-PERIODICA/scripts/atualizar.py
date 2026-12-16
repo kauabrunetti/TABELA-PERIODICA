@@ -10,6 +10,7 @@ GitHub avisa por e-mail que a execução falhou.
 import base64, datetime as dt, io, json, os, re, sys, time, urllib.error, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 
+sys.stdout.reconfigure(line_buffering=True)
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAIDA = os.path.join(RAIZ, 'data', 'data.json')
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
@@ -19,19 +20,23 @@ AVISOS = []
 class SemDados(Exception):
     pass
 
-def baixar(url, tentativas=4, timeout=120):
+def baixar(url, tentativas=3, timeout=60):
     erro = None
     for i in range(tentativas):
+        t0 = time.time()
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+                b = r.read()
+            print(f'  ok {len(b)//1024:>6} KB {time.time()-t0:5.1f}s  {url[:110]}')
+            return b
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 raise SemDados(url)
             erro = e
         except Exception as e:  # noqa
             erro = e
+            print(f'  falhou ({type(e).__name__}: {e}) {time.time()-t0:5.1f}s  {url[:110]}')
             time.sleep(3 * (i + 1))
     raise RuntimeError(f'Falha ao baixar {url}: {erro}')
 
@@ -153,7 +158,7 @@ def ultimo_ate(s, d):
     return s[max(ks)] if ks else None
 
 def main():
-    hoje = dt.datetime.utcnow().date()
+    hoje = dt.datetime.now(dt.timezone.utc).date()
     anterior = None
     if os.path.exists(SAIDA):
         anterior = json.load(open(SAIDA, encoding='utf-8'))
@@ -285,7 +290,7 @@ def main():
             print('ERRO:', e)
         sys.exit(1)
 
-    out = {'gerado': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'DATA': D, 'HIST': H, 'IND': I}
+    out = {'gerado': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'DATA': D, 'HIST': H, 'IND': I}
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
     with open(SAIDA, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
