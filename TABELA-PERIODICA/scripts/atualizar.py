@@ -135,11 +135,17 @@ def fred_sp500():
         return dt.date.fromisoformat(ult[-1][0]), float(ult[-1][1])
     except Exception as e:
         print('  FRED indisponível, usando Yahoo Finance:', e)
-    js = json.loads(baixar('https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=10d&interval=1d', tentativas=2, timeout=25))
-    r = js['chart']['result'][0]
-    pares = [(t, c) for t, c in zip(r['timestamp'], r['indicators']['quote'][0]['close']) if c]
-    t, c = pares[-1]
-    return dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), float(c)
+    try:
+        js = json.loads(baixar('https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=10d&interval=1d', tentativas=2, timeout=25))
+        r = js['chart']['result'][0]
+        pares = [(t, c) for t, c in zip(r['timestamp'], r['indicators']['quote'][0]['close']) if c]
+        t, c = pares[-1]
+        return dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), float(c)
+    except Exception as e:
+        print('  Yahoo indisponível, usando Stooq:', e)
+    txt = baixar('https://stooq.com/q/l/?s=%5Espx&f=sd2c&h&e=csv', tentativas=2, timeout=25).decode()
+    lin = txt.strip().splitlines()[-1].split(',')
+    return dt.date.fromisoformat(lin[1]), float(lin[2])
 
 def treasury_10a(hoje):
     ref = hoje.replace(day=1)
@@ -263,16 +269,18 @@ def main():
     # ---- indicadores do topo
     sd, selic = bcb_ultimo(432)
     idt, ip12 = bcb_ultimo(13522)
+    ant = anterior['IND'] if anterior else {}
     try:
-        _, spx = fred_sp500()
+        sdt, spx = fred_sp500(); spxdata = f'{sdt:%d/%m}'
     except Exception as e:
-        AVISOS.append(f'FRED: {e}'); spx = anterior['IND']['spx'] if anterior else None
+        AVISOS.append(f'S&P 500: {e}'); spx = ant.get('spx'); spxdata = ant.get('spxdata', '')
     try:
-        _, ust = treasury_10a(hoje)
+        udt, ust = treasury_10a(hoje); ustdata = f'{udt:%d/%m}'
     except Exception as e:
-        AVISOS.append(f'Treasury: {e}'); ust = anterior['IND']['ust10'] if anterior else None
+        AVISOS.append(f'Treasury: {e}'); ust = ant.get('ust10'); ustdata = ant.get('ust10data', '')
     I = {'asof': f'{ult:%d/%m/%Y}', 'selic': selic, 'ipca12': ip12, 'ipca12ref': f'{MES[idt.month - 1]}/{idt:%y}',
-         'ptax': D['fx'][-1], 'ibov': D['levels']['IBOV'][-1], 'spx': spx, 'ust10': ust}
+         'ptax': D['fx'][-1], 'ibov': D['levels']['IBOV'][-1], 'spx': spx, 'spxdata': spxdata,
+         'ust10': ust, 'ust10data': ustdata}
 
     # ---- checagens
     erros = []
