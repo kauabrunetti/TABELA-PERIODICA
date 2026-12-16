@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Atualiza data/data.json da Tabela Periódica de Investimentos da K3.
+
+Fontes: Banco Central (SGS), ANBIMA (arquivos públicos de índices), B3 (índices e
+COTAHIST), FRED (S&P 500) e Tesouro dos EUA (Treasury 10 anos).
+Só usa a biblioteca padrão do Python. Se alguma checagem falhar, o script termina
+com erro e NÃO grava o arquivo: o site continua mostrando os últimos dados bons e o
+GitHub avisa por e-mail que a execução falhou.
+"""
+import base64, datetime as dt, io, json, os, re, sys, time, urllib.error, urllib.request, zipfile
+import xml.etree.ElementTree as ET
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAIDA = os.path.join(RAIZ, 'data', 'data.json')
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
+      'Accept': '*/*'}
+AVISOS = []
+
+class SemDados(Exception):
+    pass
+
+def baixar(url, tentativas=4, timeout=120):
+    erro = None
+    for i in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise SemDados(url)
+            erro = e
+        except Exception as e:  # noqa
+            erro = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError(f'Falha ao baixar {url}: {erro}')
+
+# ---------------------------------------------------------------- Banco Central
+def bcb(serie, ini, fim):
+    """Lista [(date, float)] da série SGS entre ini e fim (date)."""
+    out = []
+    a = ini
+    while a <= fim:
+        b = min(fim, dt.date(a.year + 9, 12, 31))
+        url = (f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados?formato=json'
+               f'&dataInicial={a:%d/%m/%Y}&dataFinal={b:%d/%m/%Y}')
+        try:
+            js = json.loads(baixar(url))
+        except SemDados:  # o BCB responde 404 quando não há valores no período
+            js = []
+        for x in js:
+            d, m, y = map(int, x['data'].split('/'))
+            out.append((dt.date(y, m, d), float(x['valor'])))
+        a = b + dt.timedelta(days=1)
+    return out
+
+def bcb_ultimo(serie):
+    js = json.loads(baixar(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados/ultimos/1?formato=json'))
+    d, m, y = map(int, js[-1]['data'].split('/'))
+    return dt.date(y, m, d), float(js[-1]['valor'])
+
+# ---------------------------------------------------------------- ANBIMA
+def anbima(cod):
+    """{date: número-índice} do arquivo histórico público da ANBIMA (xlsx)."""
+    url = f'https://s3-data-prd-use1-precos.s3.us-east-1.amazonaws.com/arquivos/indices-historico/{cod}-HISTORICO.xls'
+    z = zipfile.ZipFile(io.BytesIO(baixar(url)))
+    ns = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+    ss = []
+    if 'xl/sharedStrings.xml' in z.namelist():
+        ss = [''.join(t.text or '' for t in si.iter('{%s}t' % ns['m']))
+              for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('m:si', ns)]
+    sh = [n for n in z.namelist() if n.startswith('xl/worksheets/sheet')][0]
+    out = {}
+    for row in ET.fromstring(z.read(sh)).iter('{%s}row' % ns['m']):
+        cel = {}
+        for c in row.findall('m:c', ns):
+            col = re.sub(r'\d', '', c.get('r'))
+            v = c.find('m:v', ns)
+            val = v.text if v is not None else None
+            if c.get('t') == 's' and val is not None:
+                val = ss[int(val)]
+            cel[col] = val
+        try:
+            d = dt.date(1899, 12, 30) + dt.timedelta(days=int(float(cel['B'])))
+            out[d] = float(cel['C'])
+        except (KeyError, TypeError, ValueError):
+            continue
+    if len(out) < 100:
+        raise RuntimeError(f'ANBIMA {cod}: arquivo sem dados')
+    return out
+
+# ---------------------------------------------------------------- B3
+def b3_indice(indice, ano):
+    """{date: valor} diário de um índice B3 no ano."""
+    q = base64.b64encode(json.dumps({'index': indice, 'language': 'pt-br', 'year': str(ano)},
+                                    separators=(',', ':')).encode()).decode()
+    js = json.loads(baixar('https://sistemaswebb3-listados.b3.com.br/indexStatisticsProxy/IndexCall/GetPortfolioDay/' + q))
+    out = {}
+    for r in js.get('results', []):
+        for m in range(1, 13):
+            v = r.get(f'rateValue{m}')
+            if v:
+                try:
+                    out[dt.date(ano, m, int(r['day']))] = float(v.replace('.', '').replace(',', '.'))
+                except ValueError:
+                    pass
+    return out
+
+def cotahist(nome, codigos):
+    """{codigo: {date: preço de fechamento}} do arquivo COTAHIST da B3 (mercado à vista)."""
+    z = zipfile.ZipFile(io.BytesIO(baixar('https://bvmf.bmfbovespa.com.br/InstDados/SerHist/' + nome, timeout=300)))
+    alvo = {c.encode().ljust(12): c for c in codigos}
+    out = {c: {} for c in codigos}
+    with z.open(z.namelist()[0]) as f:
+        for ln in f:
+            if ln[:2] != b'01' or ln[24:27] != b'010':
+                continue
+            c = alvo.get(ln[12:24])
+            if c:
+                d = dt.date(int(ln[2:6]), int(ln[6:8]), int(ln[8:10]))
+                out[c][d] = int(ln[108:121]) / 100
+    return out
+
+# ---------------------------------------------------------------- EUA
+def fred_sp500():
+    txt = baixar('https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500').decode()
+    ult = [l.split(',') for l in txt.strip().splitlines()[1:] if l.split(',')[1] not in ('.', '')]
+    return dt.date.fromisoformat(ult[-1][0]), float(ult[-1][1])
+
+def treasury_10a(hoje):
+    ref = hoje.replace(day=1)
+    for k in range(3):
+        if k:
+            ref = (ref - dt.timedelta(days=1)).replace(day=1)
+        url = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml'
+               f'?data=daily_treasury_yield_curve&field_tdr_date_value_month={ref:%Y%m}')
+        x = baixar(url).decode()
+        pares = re.findall(r'NEW_DATE[^>]*>([^<]+)<[\s\S]*?BC_10YEAR[^>]*>([^<]+)<', x)
+        if pares:
+            d, v = pares[-1]
+            return dt.date.fromisoformat(d[:10]), float(v)
+    raise RuntimeError('Treasury: sem dados')
+
+# ---------------------------------------------------------------- montagem
+ANB = {'IRFM': 'IRFM', 'IMAB5': 'IMAB5', 'IMAB5P': 'IMAB5MAIS', 'IHFA': 'IHFA'}
+B3I = {'IBOV': 'IBOVESPA', 'SMLL': 'SMLL', 'IDIV': 'IDIV', 'IFIX': 'IFIX'}
+ETF = {'SPX': 'IVVB11', 'GOLD': 'GOLD11', 'BTC': 'BITH11'}
+ORDEM = ['CDI', 'IRFM', 'IMAB5', 'IMAB5P', 'IHFA', 'IBOV', 'SMLL', 'IDIV', 'IFIX', 'SPX', 'GOLD', 'BTC']
+MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+def ultimo_ate(s, d):
+    ks = [k for k in s if k <= d]
+    return s[max(ks)] if ks else None
+
+def main():
+    hoje = dt.datetime.utcnow().date()
+    anterior = None
+    if os.path.exists(SAIDA):
+        anterior = json.load(open(SAIDA, encoding='utf-8'))
+
+    # calendário de pregões do ano corrente (Ibovespa)
+    Y = hoje.year
+    ibov_y = b3_indice('IBOVESPA', Y)
+    if not ibov_y:  # começo de janeiro, antes do 1º pregão
+        Y -= 1
+        ibov_y = b3_indice('IBOVESPA', Y)
+    cal = sorted(ibov_y)
+    if not cal:
+        raise RuntimeError('Sem pregões no ano')
+    ult = cal[-1]
+    base = dt.date(Y - 1, 12, 31)
+    print(f'Ano {Y}: {len(cal)} pregões, último {ult}')
+
+    series = {}
+    # B3 índices (ano anterior p/ base)
+    for k, cod in B3I.items():
+        s = b3_indice(cod, Y - 1)
+        s.update(ibov_y if cod == 'IBOVESPA' else b3_indice(cod, Y))
+        series[k] = s
+    # ANBIMA
+    anb_full = {k: anbima(c) for k, c in ANB.items()}
+    for k in ANB:
+        series[k] = anb_full[k]
+    # ETFs
+    et = cotahist(f'COTAHIST_A{Y}.ZIP', list(ETF.values()))
+    eb = cotahist(f'COTAHIST_M12{Y - 1}.ZIP', list(ETF.values()))
+    for k, c in ETF.items():
+        s = dict(eb[c]); s.update(et[c]); series[k] = s
+    # CDI e PTAX
+    cdi = dict(bcb(12, dt.date(Y, 1, 1), ult))
+    lvl = 100.0; cs = {base: lvl}
+    for d in sorted(cdi):
+        lvl *= 1 + cdi[d] / 100; cs[d] = lvl
+    series['CDI'] = cs
+    ptax = dict(bcb(1, dt.date(Y - 1, 12, 1), ult))
+    ipca_y = {f'{d.year}-{d.month:02d}': v for d, v in bcb(433, dt.date(Y, 1, 1), ult)}
+
+    D = {'dates': [base.isoformat()] + [d.isoformat() for d in cal], 'fx': [], 'levels': {}, 'asof': {}, 'ipca': ipca_y}
+    fx0 = ultimo_ate(ptax, base)
+    D['fx'].append(fx0); lf = fx0
+    for d in cal:
+        lf = ptax.get(d, lf); D['fx'].append(lf)
+    for k in ORDEM:
+        s = series[k]
+        b = ultimo_ate(s, base)
+        if b is None:
+            raise RuntimeError(f'{k}: sem valor-base em {base}')
+        arr = [round(b, 6)]; lv = b; lastd = None
+        for d in cal:
+            if d in s:
+                lv = s[d]; lastd = d
+            arr.append(round(lv, 6))
+        D['levels'][k] = arr
+        D['asof'][k] = lastd.isoformat() if lastd else base.isoformat()
+
+    # ---- histórico (só recalcula na virada do ano ou se não existir)
+    H = anterior.get('HIST') if anterior else None
+    if not H or H['years'][-1] != Y - 1 or len(H['years']) < 10:
+        print('Recalculando histórico de 10 anos')
+        anos = list(range(Y - 10, Y))
+        H = {'years': anos, 'ret': {k: [] for k in ['CDI', 'IRFM', 'IMAB5', 'IMAB5P', 'IHFA', 'IBOV', 'SMLL', 'IDIV', 'IFIX', 'SPX']},
+             'ptax': {}, 'ipca': []}
+        for a in anos:
+            c = bcb(12, dt.date(a, 1, 1), dt.date(a, 12, 31)); p = 1.0
+            for _, v in c: p *= 1 + v / 100
+            H['ret']['CDI'].append(round((p - 1) * 100, 4))
+            i = bcb(433, dt.date(a, 1, 1), dt.date(a, 12, 1)); p = 1.0
+            for _, v in i: p *= 1 + v / 100
+            H['ipca'].append(round((p - 1) * 100, 4))
+        for a in [Y - 11] + anos:
+            px = bcb(1, dt.date(a, 12, 1), dt.date(a, 12, 31))
+            H['ptax'][str(a)] = px[-1][1]
+        for k in ANB:
+            s = anb_full[k]
+            for a in anos:
+                H['ret'][k].append(round((ultimo_ate(s, dt.date(a, 12, 31)) / ultimo_ate(s, dt.date(a - 1, 12, 31)) - 1) * 100, 4))
+        for k, cod in B3I.items():
+            fim = {}
+            for a in [Y - 11] + anos:
+                s = b3_indice(cod, a); fim[a] = s[max(s)]
+            for a in anos:
+                H['ret'][k].append(round((fim[a] / fim[a - 1] - 1) * 100, 4))
+        fim = {}
+        for a in [Y - 11] + anos:
+            s = cotahist(f'COTAHIST_M12{a}.ZIP', ['IVVB11'])['IVVB11']; fim[a] = s[max(s)]
+        for a in anos:
+            H['ret']['SPX'].append(round((fim[a] / fim[a - 1] - 1) * 100, 4))
+
+    # ---- indicadores do topo
+    sd, selic = bcb_ultimo(432)
+    idt, ip12 = bcb_ultimo(13522)
+    try:
+        _, spx = fred_sp500()
+    except Exception as e:
+        AVISOS.append(f'FRED: {e}'); spx = anterior['IND']['spx'] if anterior else None
+    try:
+        _, ust = treasury_10a(hoje)
+    except Exception as e:
+        AVISOS.append(f'Treasury: {e}'); ust = anterior['IND']['ust10'] if anterior else None
+    I = {'asof': f'{ult:%d/%m/%Y}', 'selic': selic, 'ipca12': ip12, 'ipca12ref': f'{MES[idt.month - 1]}/{idt:%y}',
+         'ptax': D['fx'][-1], 'ibov': D['levels']['IBOV'][-1], 'spx': spx, 'ust10': ust}
+
+    # ---- checagens
+    erros = []
+    for k, arr in D['levels'].items():
+        lim = 0.35 if k == 'BTC' else 0.2
+        for j in range(1, len(arr)):
+            if arr[j] <= 0 or abs(arr[j] / arr[j - 1] - 1) > lim:
+                erros.append(f'{k}: salto suspeito em {D["dates"][j]} ({arr[j - 1]} → {arr[j]})')
+                break
+        atraso = (ult - dt.date.fromisoformat(D['asof'][k])).days
+        if atraso > 10:
+            erros.append(f'{k}: último dado em {D["asof"][k]}, {atraso} dias antes do último pregão')
+        elif atraso > 3:
+            AVISOS.append(f'{k}: último dado em {D["asof"][k]}')
+    for k, v in H['ret'].items():
+        if len(v) != len(H['years']):
+            erros.append(f'Histórico {k} incompleto')
+    if anterior and D['dates'][0] == anterior['DATA']['dates'][0] and len(D['dates']) < len(anterior['DATA']['dates']):
+        erros.append('Novo arquivo tem menos pregões que o anterior')
+    for a in AVISOS:
+        print('AVISO:', a)
+    if erros:
+        for e in erros:
+            print('ERRO:', e)
+        sys.exit(1)
+
+    out = {'gerado': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'), 'DATA': D, 'HIST': H, 'IND': I}
+    os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
+    with open(SAIDA, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    n = len(D['dates']) - 1
+    for k in ORDEM:
+        print(f'{k:7s} no ano {(D["levels"][k][n] / D["levels"][k][0] - 1) * 100:8.2f}%  (até {D["asof"][k]})')
+    print('Dólar   no ano', f'{(D["fx"][n] / D["fx"][0] - 1) * 100:8.2f}%')
+    print('Indicadores:', I)
+
+if __name__ == '__main__':
+    main()
