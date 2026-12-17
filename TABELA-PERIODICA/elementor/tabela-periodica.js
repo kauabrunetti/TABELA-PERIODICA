@@ -15,6 +15,7 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .lead{margin:0;font-size:20px;color:var(--txt)}
 .mm{font-family:var(--head);font-size:14px;font-weight:600;color:var(--navy);background:transparent;border:0;border-bottom:2px solid var(--gold);border-radius:0;padding:4px 0;cursor:pointer;letter-spacing:.2px}
 .mm:hover{color:#B8862F}
+#indnote,#ctxS,#note{display:none!important}
 .dl{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--navy);background:transparent;border:1px solid var(--navy);border-radius:50px;padding:7px 18px;cursor:pointer}
 .dl:hover{background:#EEF0F5}
 .dl[disabled]{opacity:.5;cursor:wait}
