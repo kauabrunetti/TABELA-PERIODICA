@@ -15,6 +15,9 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .lead{margin:0;font-size:20px;color:var(--txt)}
 .mm{font-family:var(--head);font-size:14px;font-weight:600;color:var(--navy);background:transparent;border:0;border-bottom:2px solid var(--gold);border-radius:0;padding:4px 0;cursor:pointer;letter-spacing:.2px}
 .mm:hover{color:#B8862F}
+.dl{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--navy);background:transparent;border:1px solid var(--navy);border-radius:50px;padding:7px 18px;cursor:pointer}
+.dl:hover{background:#EEF0F5}
+.dl[disabled]{opacity:.5;cursor:wait}
 .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:40px;padding-bottom:22px;border-bottom:1px solid var(--line)}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pills button{font-family:var(--head);font-size:13.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--navy);border-radius:50px;padding:10px 22px;cursor:pointer;transition:background .2s,color .2s}
@@ -56,7 +59,7 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .col{position:relative}
 .wl{position:absolute;left:-3px;right:-3px;height:3px;border-radius:2px;background:#C8473B;z-index:3;pointer-events:none}
 .wl:before{content:"";position:absolute;left:-2px;top:-2px;width:7px;height:7px;border-radius:50%;background:#C8473B}
-.poscol{display:flex;flex-direction:column;gap:5px;min-width:46px}
+.poscol{display:flex;flex-direction:column;gap:5px;min-width:60px;position:sticky;left:-2px;z-index:4;background:#fff;box-shadow:6px 0 6px -6px rgba(31,41,78,.18)}
 .poscol .hd{font-size:10.5px;letter-spacing:0;color:var(--soft)}
 .grid.dense .cell b{font-size:12px;padding:0 1px;letter-spacing:-.15px}
 .grid.dense .cell span{font-size:12px}
@@ -98,7 +101,7 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .legend .lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 .legend .lg b{font-family:var(--head);font-weight:600;color:var(--ink);font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
 .legend i{width:10px;height:10px;border-radius:3px}
-.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:14px;line-height:1.55;padding:12px 14px;border-radius:10px;box-shadow:0 12px 28px rgba(31,41,78,.25);opacity:0;transition:opacity .12s;z-index:5;max-width:240px}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:14px;line-height:1.55;padding:12px 14px;border-radius:10px;box-shadow:0 12px 28px rgba(31,41,78,.25);opacity:0;transition:opacity .12s;z-index:30;max-width:240px}
 .tip strong{font-family:var(--head);font-weight:600}
 .tip .v{color:var(--gold);font-weight:700}
 details{margin-top:36px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -133,13 +136,13 @@ td{padding:7px 8px;border-bottom:1px solid var(--line)}
 var HTML=`
 <div class="k3">
  <div class="head">
-  <span class="tag">Tabela periódica</span>
+  <span class="tag">Rentabilidade</span>
   <h2>Tabela periódica<br>de investimentos.</h2>
   <p class="lead">Quanto rendeu cada tipo de investimento, do melhor para o pior em cada período.</p>
  </div>
  <div class="ind" id="ind"></div>
  <p class="indnote" id="indnote"></p>
- <div class="toolbar"><button class="mm" id="mm" type="button"></button></div>
+ <div class="toolbar"><button class="mm" id="mm" type="button"></button><button class="dl" id="dl" type="button">Baixar imagem</button></div>
  <div class="sub" id="monthCtl" hidden><div class="chips" id="months"></div></div>
  <div class="sub" id="yearCtl" hidden><div class="chips" id="spans"></div></div>
  <section class="board">
@@ -252,12 +255,13 @@ function columns(){
  }
  return cols;
 }
-var tip=$('#tip'),grid=$('#grid'),board=$('.board');
+var tip=$('#tip'),grid=$('#grid'),board=$('.board'),TOUCH=!!(window.matchMedia&&matchMedia('(hover: none)').matches),COLS=[];
+function fonte(a,c){if(a.id!=='GOLD'&&a.id!=='BTC')return a.what+' · índice '+a.index;var nm2=a.id==='GOLD'?'ouro':'bitcoin',etf=a.id==='GOLD'?'GOLD11':'BITH11';if(c.yr)return 'Preço internacional do '+nm2+' em US$, convertido pela PTAX';if(c.acc)return 'Até '+(last.y-1)+': preço internacional em US$ × PTAX; '+last.y+': ETF '+etf+' na B3';return 'Cotação do ETF '+etf+' na B3'}
 function shown(){return(st.view==='anual'&&st.span!=='ano')?ASSETS.filter(hasHist):ASSETS}
 function wlIdx(rows,c){if(c.ipca==null||st.ccy!=='BRL')return -1;var k=0;while(k<rows.length&&rows[k].v>c.ipca)k++;return k}
 function render(){
- var cols=columns(),AS=shown(),N=AS.length;
- grid.style.gridTemplateColumns='46px '+cols.map(function(c){return c.solo?'minmax(200px,260px)':c.acc?'minmax(104px,1.35fr)':c.sum&&cols.length>8?'minmax(94px,1.2fr)':(cols.length>8?'minmax(84px,1fr)':'minmax(100px,160px)')}).join(' ');
+ var cols=columns(),AS=shown(),N=AS.length;COLS=cols;
+ grid.style.gridTemplateColumns='60px '+cols.map(function(c){return c.solo?'minmax(200px,260px)':c.acc?'minmax(104px,1.35fr)':c.sum&&cols.length>8?'minmax(94px,1.2fr)':(cols.length>8?'minmax(84px,1fr)':'minmax(100px,160px)')}).join(' ');
  grid.classList.toggle('dense',cols.length>8);
  grid.classList.toggle('sel',st.sel.length>0);
  var pos='<div class="poscol"><div class="hd">Posição</div>'+AS.map(function(a,k){return '<div class="pos">'+(k+1)+'º'+(k===0?'<small>maior</small>':k===N-1?'<small>menor</small>':'')+'</div>'}).join('')+(st.ccy==='BRL'?'<div class="ref">fora do<br>ranking</div>':'')+'</div>';
@@ -272,10 +276,10 @@ function render(){
  $$('.wl').forEach(function(l){var col=l.parentNode,cs=col.querySelectorAll('.cell'),w=+l.dataset.w;var top=w<cs.length?cs[w].offsetTop-4:cs[cs.length-1].offsetTop+cs[cs.length-1].offsetHeight+1;l.style.top=top+'px'});
  $$('.cell').forEach(function(el){
   el.onmouseenter=function(){var a=ASSETS.filter(function(x){return x.id===el.dataset.id})[0],c=cols[+el.dataset.c];var extra='';if(c.acc){extra='<br>Acumulado no período: <span class="v">'+fmt(tot(a,c))+'</span>'}
-   tip.innerHTML='<strong>'+((a.fx&&st.ccy==='USD')?'Real frente ao dólar':a.cls)+'</strong><br>'+a.what+' · índice '+a.index+'<br>'+c.t.replace('*','')+' · '+c.s+'<br>'+(c.acc?'Média ao ano':'Retorno')+' em R$: <span class="v">'+fmt(+el.dataset.v)+'</span>'+extra+'<br>Posição: '+el.dataset.k+'º de '+N+(c.ipca!=null&&st.ccy==='BRL'?'<br>'+(+el.dataset.v>c.ipca?'Ganhou':'Perdeu')+' da inflação ('+fmt(c.ipca)+')':'');
-   var r=el.getBoundingClientRect(),b=board.getBoundingClientRect(),x=r.right-b.left+10;if(x+260>b.width)x=r.left-b.left-262;tip.style.left=Math.max(8,x)+'px';tip.style.top=(r.top-b.top-6)+'px';tip.style.opacity=1};
-  el.onmouseleave=function(){tip.style.opacity=0};
-  el.onclick=function(){var id=el.dataset.id,i=st.sel.indexOf(id);if(i>=0)st.sel.splice(i,1);else{if(st.sel.length>=3)st.sel.shift();st.sel.push(id)}render()};
+   tip.innerHTML='<strong>'+((a.fx&&st.ccy==='USD')?'Real frente ao dólar':a.cls)+'</strong><br>'+fonte(a,c)+'<br>'+c.t.replace('*','')+' · '+c.s+'<br>'+(c.acc?'Média ao ano':'Retorno')+' em R$: <span class="v">'+fmt(+el.dataset.v)+'</span>'+extra+'<br>Posição: '+el.dataset.k+'º de '+N+(c.ipca!=null&&st.ccy==='BRL'?'<br>'+(+el.dataset.v>c.ipca?'Ganhou':'Perdeu')+' da inflação ('+fmt(c.ipca)+')':'');
+   var r=el.getBoundingClientRect(),b=board.getBoundingClientRect(),x=r.right-b.left+10;if(x+260>b.width)x=r.left-b.left-262;tip.style.left=Math.max(8,x)+'px';tip.style.top=(r.top-b.top-6)+'px';tip.style.opacity=1;SL=SC.scrollLeft};
+  el.onmouseleave=function(){if(!TOUCH)tip.style.opacity=0};
+  el.onclick=function(){var id=el.dataset.id,ci=el.dataset.c,i=st.sel.indexOf(id);if(i>=0)st.sel.splice(i,1);else{if(st.sel.length>=3)st.sel.shift();st.sel.push(id)}render();if(TOUCH)setTimeout(function(){var n=grid.querySelector('.cell[data-id="'+id+'"][data-c="'+ci+'"]');if(n&&n.onmouseenter)n.onmouseenter()},60)};
  });
  var titles={semanal:'Semanal · '+MESES[st.month]+' de '+last.y,mensal:last.y+' mês a mês',acum:'Acumulado no ano',anual:'Últimos 10 anos · '+(last.y-10)+'–'+last.y};
  $('#mm').textContent=st.view==='anual'?'Ver '+last.y+' mês a mês  →':'←  Voltar aos últimos 10 anos';
@@ -301,9 +305,55 @@ function spans(){var y=last.y,L=[['10','10 anos · '+(y-10)+'–'+y],['5','5 ano
  $('#spans').innerHTML=L.map(function(o){return '<button data-s="'+o[0]+'" aria-pressed="'+(st.span===o[0])+'">'+o[1]+'</button>'}).join('');
  $$('#spans button').forEach(function(b){b.onclick=function(){st.span=b.dataset.s;spans();render()}})}
 $('#clr').onclick=function(){st.sel=[];render()};
+board.addEventListener('click',function(e){if(!e.target.closest('.cell'))tip.style.opacity=0});
+var SC=$('.scroll'),SL=0;SC.addEventListener('scroll',function(){if(Math.abs(SC.scrollLeft-SL)>8)tip.style.opacity=0},{passive:true});
+var LOGO='https://k3invest.com.br/wp-content/uploads/2026/04/LOGO-NOVA-K3-2026-BRANCO-DOURADO.png';
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function imagem(){
+ var cs=getComputedStyle($('.k3')),HF=cs.getPropertyValue('--head').trim(),BF=cs.getPropertyValue('--body').trim(),AS=shown(),N=AS.length,cols=COLS;
+ var S=2,P=40,PW=64,CW=116,SW=128,G=6,HH=48,CH=46,RH=40,TOP=150;
+ var W=P*2+PW+cols.reduce(function(t,c){return t+(c.sum?SW:CW)+G},0)+8,LG=70,H=TOP+HH+N*(CH+G)+RH+LG+70;
+ var cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;var g=cv.getContext('2d');g.scale(S,S);
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1F294E';g.fillRect(0,0,W,110);
+ function draw(logo){
+  if(logo){var lh=34,lw=logo.naturalWidth*lh/logo.naturalHeight;g.drawImage(logo,W-P-lw,38,lw,lh)}else{g.fillStyle='#fff';g.font='600 26px '+HF;g.textAlign='right';g.fillText('K3 Invest',W-P,64)}
+  g.textAlign='left';g.fillStyle='#fff';g.font='500 30px '+HF;g.fillText('Tabela periódica de investimentos',P,58);
+  g.fillStyle='#CFAF74';g.font='600 14px '+HF;g.fillText(($('#ctxT').textContent||'').toUpperCase(),P,86);
+  g.fillStyle='#9DA5B5';g.font='14px '+BF;g.fillText('Em reais · dados até '+dm(last)+'/'+last.y+' · do maior para o menor retorno em cada período · * em andamento',P,135);
+  var x=P,y0=TOP;
+  g.font='600 12px '+HF;g.fillStyle='#9DA5B5';g.textAlign='center';g.fillText('POSIÇÃO',x+PW/2,y0+28);
+  for(var k=0;k<N;k++){var cy=y0+HH+k*(CH+G)+CH/2;g.fillStyle='#212C40';g.font='600 17px '+HF;g.fillText((k+1)+'º',x+PW/2,cy+4);if(k===0||k===N-1){g.fillStyle='#9DA5B5';g.font='600 9px '+HF;g.fillText(k===0?'MAIOR':'MENOR',x+PW/2,cy+17)}}
+  g.fillStyle='#9DA5B5';g.font='11px '+BF;g.fillText('fora do',x+PW/2,y0+HH+N*(CH+G)+16);g.fillText('ranking',x+PW/2,y0+HH+N*(CH+G)+30);
+  x+=PW+G;
+  cols.forEach(function(c){var w=c.sum?SW:CW;
+   if(c.sum){g.strokeStyle='#E8EAEE';g.lineWidth=1;g.beginPath();g.moveTo(x-4,y0+4);g.lineTo(x-4,y0+HH+N*(CH+G)+RH);g.stroke();x+=4}
+   if(c.acc){g.fillStyle='#1F294E';rr(g,x+4,y0+4,w-8,HH-8,20);g.fill();g.fillStyle='#fff'}else g.fillStyle='#212C40';
+   g.font='600 15px '+HF;g.fillText(c.t,x+w/2,y0+22);g.fillStyle=c.acc?'#CFAF74':'#9DA5B5';g.font='11px '+BF;g.fillText(c.s,x+w/2,y0+37);
+   var rows=c.rows||[];rows.forEach(function(r,k){var cy=y0+HH+k*(CH+G),on=st.sel.indexOf(r.a.id);g.globalAlpha=(st.sel.length&&on<0)?.18:1;g.fillStyle=r.a.bg;rr(g,x,cy,w,CH,8);g.fill();
+    if(on>=0){g.lineWidth=2;g.strokeStyle=['#1F294E','#B8862F','#7A8296'][on];rr(g,x,cy,w,CH,8);g.stroke()}
+    g.fillStyle=r.a.ink;g.font='600 13px '+HF;g.fillText(r.a.short,x+w/2,cy+20);g.font='12.5px '+BF;g.fillText((c.acc?fmt(r.v)+' a.a.':fmt(r.v)),x+w/2,cy+36);g.globalAlpha=1});
+   if(c.ipca!=null){var wl=0;while(wl<rows.length&&rows[wl].v>c.ipca)wl++;var ly=y0+HH+wl*(CH+G)-G/2;g.fillStyle='#C8473B';g.fillRect(x-3,ly-1.5,w+6,3)}
+   var ry=y0+HH+N*(CH+G);g.fillStyle='#9DA5B5';g.font='11px '+BF;g.fillText('Inflação (IPCA)',x+w/2,ry+16);g.fillStyle='#212C40';g.font='700 13px '+BF;g.fillText(c.ipca==null?'—':fmt(c.ipca),x+w/2,ry+32);
+   x+=w+G});
+  var ly2=y0+HH+N*(CH+G)+RH+30,lx=P;g.textAlign='left';
+  Object.keys(FAMILIES).forEach(function(f){g.font='600 12px '+HF;var t=FAMILIES[f].name.toUpperCase(),bw=g.measureText(t).width+12;g.font='13px '+BF;ASSETS.filter(function(a){return a.fam===f}).forEach(function(a){bw+=30+g.measureText(a.short).width});if(lx>P&&lx+bw>W-P){lx=P;ly2+=24}
+   g.fillStyle='#212C40';g.font='600 12px '+HF;g.fillText(t,lx,ly2);lx+=g.measureText(t).width+12;
+   ASSETS.filter(function(a){return a.fam===f}).forEach(function(a){g.fillStyle=a.bg;rr(g,lx,ly2-10,11,11,3);g.fill();g.fillStyle='#666';g.font='13px '+BF;g.fillText(a.short,lx+16,ly2);lx+=16+g.measureText(a.short).width+14});lx+=14});
+  g.fillStyle='#9DA5B5';g.font='12px '+BF;g.fillText('Linha vermelha: inflação (IPCA) do período. Fontes: Banco Central, ANBIMA, B3 e Tesouro dos EUA. Retornos brutos, em reais.',P,H-34);
+  g.textAlign='right';g.fillStyle='#1F294E';g.font='600 12px '+HF;g.fillText('k3invest.com.br',W-P,H-34);
+  var nome='tabela-periodica-k3-'+last.y+'-'+pad(last.m+1)+'-'+pad(last.d)+'.png';
+  cv.toBlob(function(b){$('#dl').disabled=false;if(!b)return;var f;try{f=new File([b],nome,{type:'image/png'})}catch(e){}
+   if(TOUCH&&f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Tabela periódica de investimentos · K3 Invest'}).catch(function(){});return}
+   var u=URL.createObjectURL(b),lk=document.createElement('a');lk.href=u;lk.download=nome;document.body.appendChild(lk);lk.click();setTimeout(function(){URL.revokeObjectURL(u);lk.remove()},2000)},'image/png');
+ }
+ $('#dl').disabled=true;
+ var go=function(){var im=new Image();im.crossOrigin='anonymous';im.onload=function(){try{draw(im)}catch(e){draw(null)}};im.onerror=function(){draw(null)};im.src=LOGO};
+ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
+}
+$('#dl').onclick=imagem;
 $('#mm').onclick=function(){st.view=st.view==='anual'?'mensal':'anual';render()};
 function nf(v,d){return v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
-function drawInd(){$('#ind').innerHTML=[['Selic meta',nf(IND.selic,2)+'%','ao ano'],['IPCA 12 meses',nf(IND.ipca12,2)+'%','até '+IND.ipca12ref],['Dólar (PTAX)','R$ '+nf(IND.ptax,4),'venda'],['Ibovespa',nf(Math.round(IND.ibov),0),'pontos'],['S&P 500 no ano',(function(){var a=ASSETS.filter(function(x){return x.id==='SPX'})[0],v=DATA.levels.SPX[lastIdx]/DATA.levels.SPX[0]-1;return fmt(v)})(),'em reais'],['Treasury 10 anos',nf(IND.ust10,2)+'%','título americano'+(IND.ust10data?' · '+IND.ust10data:'')]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b><i>'+x[2]+'</i></div>'}).join('');;
+function drawInd(){$('#ind').innerHTML=[['Selic meta',nf(IND.selic,2)+'%','ao ano'],['IPCA 12 meses',nf(IND.ipca12,2)+'%','até '+IND.ipca12ref],['Dólar (PTAX)','R$ '+nf(IND.ptax,4),'venda'],['Ibovespa',nf(Math.round(IND.ibov),0),'pontos'],['CDI no ano',fmt(DATA.levels.CDI[lastIdx]/DATA.levels.CDI[0]-1),'até '+dm(last)],['Treasury 10 anos',nf(IND.ust10,2)+'%','título americano'+(IND.ust10data?' · '+IND.ust10data:'')]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b><i>'+x[2]+'</i></div>'}).join('');;
 $('#indnote').textContent='Indicadores de '+IND.asof+' · Banco Central, B3 e Tesouro dos EUA.';}
 drawInd();
 $$('#ccy button').forEach(function(b){b.onclick=function(){st.ccy=b.dataset.c;$$('#ccy button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
