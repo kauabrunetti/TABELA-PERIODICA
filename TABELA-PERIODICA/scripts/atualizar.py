@@ -167,11 +167,12 @@ def treasury_10a(hoje):
 # ---------------------------------------------------------------- montagem
 ANB = {'IRFM': 'IRFM', 'IMAB5': 'IMAB5', 'IMAB5P': 'IMAB5MAIS', 'IHFA': 'IHFA'}
 B3I = {'IBOV': 'IBOVESPA', 'SMLL': 'SMLL', 'IDIV': 'IDIV', 'IFIX': 'IFIX'}
-ETF = {'SPX': 'IVVB11', 'GOLD': 'GOLD11', 'BTC': 'BITH11'}
-# Bitcoin e ouro antes dos ETFs: retorno anual em R$ = preço internacional em US$ (fechamento de 31/12,
-# Yahoo Finance BTC-USD e GC=F) convertido pela PTAX de fim de ano. Valores fixos, conferidos em 17/12/2026.
-HIST_FIXO = {"GOLD": {"2016": -9.4751, "2017": 15.2956, "2018": 14.6235, "2019": 23.6514, "2020": 60.7972, "2021": 3.6172, "2022": -6.6239, "2023": 5.2646, "2024": 63.0462, "2025": 46.0601}, "BTC": {"2016": 86.8183, "2017": 1390.9375, "2018": -69.0318, "2019": 99.9366, "2020": 419.7862, "2021": 71.4601, "2022": -66.5884, "2023": 136.9918, "2024": 182.7417, "2025": -16.772}}
-ORDEM = ['CDI', 'IRFM', 'IMAB5', 'IMAB5P', 'IHFA', 'IBOV', 'SMLL', 'IDIV', 'IFIX', 'SPX', 'GOLD', 'BTC']
+ETF = {'SPX': 'IVVB11', 'ACWI': 'ACWI11', 'GOLD': 'GOLD11', 'BTC': 'BITH11'}
+# Bitcoin, ouro e renda variável global antes dos ETFs: retorno anual em R$ = preço internacional em US$
+# (fechamento de 31/12, Yahoo Finance BTC-USD, GC=F e ACWI com dividendos) convertido pela PTAX de fim de ano.
+# Valores fixos, conferidos em 17/12/2026.
+HIST_FIXO = {"GOLD": {"2016": -9.4751, "2017": 15.2956, "2018": 14.6235, "2019": 23.6514, "2020": 60.7972, "2021": 3.6172, "2022": -6.6239, "2023": 5.2646, "2024": 63.0462, "2025": 46.0601}, "BTC": {"2016": 86.8183, "2017": 1390.9375, "2018": -69.0318, "2019": 99.9366, "2020": 419.7862, "2021": 71.4601, "2022": -66.5884, "2023": 136.9918, "2024": 182.7417, "2025": -16.772}, "ACWI": {"2016": -9.5279, "2017": 26.1989, "2018": 6.4458, "2019": 31.6829, "2020": 49.9906, "2021": 27.4255, "2022": -23.6915, "2023": 13.4536, "2024": 50.2244, "2025": 8.7748}}
+ORDEM = ['CDI', 'IRFM', 'IMAB5', 'IMAB5P', 'IHFA', 'IBOV', 'SMLL', 'IDIV', 'IFIX', 'SPX', 'ACWI', 'GOLD', 'BTC']
 MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 def ultimo_ate(s, d):
@@ -271,7 +272,7 @@ def main():
             s = cotahist(f'COTAHIST_M12{a}.ZIP', ['IVVB11'])['IVVB11']; fim[a] = s[max(s)]
         for a in anos:
             H['ret']['SPX'].append(round((fim[a] / fim[a - 1] - 1) * 100, 4))
-        for k in ('GOLD', 'BTC'):
+        for k in ('ACWI', 'GOLD', 'BTC'):
             H['ret'][k] = []
             for a in anos:
                 if str(a) in HIST_FIXO[k]:
@@ -280,7 +281,7 @@ def main():
                     f1 = cotahist(f'COTAHIST_M12{a}.ZIP', [ETF[k]])[ETF[k]]
                     f0 = cotahist(f'COTAHIST_M12{a - 1}.ZIP', [ETF[k]])[ETF[k]]
                     H['ret'][k].append(round((f1[max(f1)] / f0[max(f0)] - 1) * 100, 4))
-    for k in ('GOLD', 'BTC'):  # arquivo antigo sem bitcoin/ouro no histórico
+    for k in ('ACWI', 'GOLD', 'BTC'):  # arquivo antigo sem esses ativos no histórico
         if k not in H['ret'] and all(str(a) in HIST_FIXO[k] for a in H['years']):
             H['ret'][k] = [HIST_FIXO[k][str(a)] for a in H['years']]
 
