@@ -69,6 +69,7 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{font-family:var(--head);font-size:14.5px;font-weight:600;color:var(--soft);background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 16px 11px;cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--gold)}
+@media (max-width:480px){.tabs{gap:0}.tabs button{font-size:14px;padding:12px 9px 11px}.tabs button:first-child{padding-left:2px}}
 .seg{margin-top:18px}
 .toolbar{margin-top:16px!important}
 [hidden]{display:none!important}
