@@ -2,7 +2,7 @@
 """Atualiza data/data.json da Tabela Periódica de Investimentos da K3.
 
 Fontes: Banco Central (SGS), ANBIMA (arquivos públicos de índices), B3 (índices e
-COTAHIST), FRED (S&P 500) e Tesouro dos EUA (Treasury 10 anos).
+COTAHIST) e Tesouro dos EUA (Treasury 10 anos).
 Só usa a biblioteca padrão do Python. Se alguma checagem falhar, o script termina
 com erro e NÃO grava o arquivo: o site continua mostrando os últimos dados bons e o
 GitHub avisa por e-mail que a execução falhou.
@@ -20,7 +20,9 @@ AVISOS = []
 class SemDados(Exception):
     pass
 
-def baixar(url, tentativas=3, timeout=60):
+def baixar(url, tentativas=6, timeout=60):
+    # servidores como o do Banco Central às vezes saem do ar por alguns minutos (de madrugada,
+    # por exemplo): tenta de novo com pausas crescentes, até ~5 minutos no total
     erro = None
     for i in range(tentativas):
         t0 = time.time()
@@ -36,8 +38,9 @@ def baixar(url, tentativas=3, timeout=60):
             erro = e
         except Exception as e:  # noqa
             erro = e
-            print(f'  falhou ({type(e).__name__}: {e}) {time.time()-t0:5.1f}s  {url[:110]}')
-            time.sleep(3 * (i + 1))
+        print(f'  falhou ({type(erro).__name__}: {erro}) {time.time()-t0:5.1f}s  {url[:110]}')
+        if i < tentativas - 1:
+            time.sleep(min(90, 5 * 2 ** i))
     raise RuntimeError(f'Falha ao baixar {url}: {erro}')
 
 # ---------------------------------------------------------------- Banco Central
@@ -165,6 +168,9 @@ def treasury_10a(hoje):
 ANB = {'IRFM': 'IRFM', 'IMAB5': 'IMAB5', 'IMAB5P': 'IMAB5MAIS', 'IHFA': 'IHFA'}
 B3I = {'IBOV': 'IBOVESPA', 'SMLL': 'SMLL', 'IDIV': 'IDIV', 'IFIX': 'IFIX'}
 ETF = {'SPX': 'IVVB11', 'GOLD': 'GOLD11', 'BTC': 'BITH11'}
+# Bitcoin e ouro antes dos ETFs: retorno anual em R$ = preço internacional em US$ (fechamento de 31/12,
+# Yahoo Finance BTC-USD e GC=F) convertido pela PTAX de fim de ano. Valores fixos, conferidos em 17/12/2026.
+HIST_FIXO = {"GOLD": {"2016": -9.4751, "2017": 15.2956, "2018": 14.6235, "2019": 23.6514, "2020": 60.7972, "2021": 3.6172, "2022": -6.6239, "2023": 5.2646, "2024": 63.0462, "2025": 46.0601}, "BTC": {"2016": 86.8183, "2017": 1390.9375, "2018": -69.0318, "2019": 99.9366, "2020": 419.7862, "2021": 71.4601, "2022": -66.5884, "2023": 136.9918, "2024": 182.7417, "2025": -16.772}}
 ORDEM = ['CDI', 'IRFM', 'IMAB5', 'IMAB5P', 'IHFA', 'IBOV', 'SMLL', 'IDIV', 'IFIX', 'SPX', 'GOLD', 'BTC']
 MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -265,6 +271,18 @@ def main():
             s = cotahist(f'COTAHIST_M12{a}.ZIP', ['IVVB11'])['IVVB11']; fim[a] = s[max(s)]
         for a in anos:
             H['ret']['SPX'].append(round((fim[a] / fim[a - 1] - 1) * 100, 4))
+        for k in ('GOLD', 'BTC'):
+            H['ret'][k] = []
+            for a in anos:
+                if str(a) in HIST_FIXO[k]:
+                    H['ret'][k].append(HIST_FIXO[k][str(a)])
+                else:  # anos com ETF listado o ano inteiro
+                    f1 = cotahist(f'COTAHIST_M12{a}.ZIP', [ETF[k]])[ETF[k]]
+                    f0 = cotahist(f'COTAHIST_M12{a - 1}.ZIP', [ETF[k]])[ETF[k]]
+                    H['ret'][k].append(round((f1[max(f1)] / f0[max(f0)] - 1) * 100, 4))
+    for k in ('GOLD', 'BTC'):  # arquivo antigo sem bitcoin/ouro no histórico
+        if k not in H['ret'] and all(str(a) in HIST_FIXO[k] for a in H['years']):
+            H['ret'][k] = [HIST_FIXO[k][str(a)] for a in H['years']]
 
     # ---- indicadores do topo
     sd, selic = bcb_ultimo(432)
