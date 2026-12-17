@@ -155,7 +155,6 @@ var HTML=`
   <div class="src"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M4 16l4.5-5 4 3L20 6"/><path d="M15.5 6H20v4.5"/></svg></span><div><b>ANBIMA</b><small>Prefixado, inflação e multimercado</small></div></div>
   <div class="src"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M7 15v6M17 3v2M17 13v8M12 5v3M12 18v3"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="10" rx="1"/><rect x="15" y="5" width="4" height="8" rx="1"/></svg></span><div><b>B3</b><small>Bolsa, dividendos, imobiliário, EUA, ouro e bitcoin</small></div></div>
  </div></div>
- <p class="disc" id="disc"></p>
 </div>`;
 root.innerHTML='<style>'+CSS+'</style>'+HTML;
 var $=function(s){return root.querySelector(s)},$$=function(s){return root.querySelectorAll(s)};
@@ -308,7 +307,6 @@ function drawInd(){$('#ind').innerHTML=[['Selic meta',nf(IND.selic,2)+'%','ao an
 $('#indnote').textContent='Indicadores de '+IND.asof+' · Banco Central, B3 e Tesouro dos EUA.';}
 drawInd();
 $$('#ccy button').forEach(function(b){b.onclick=function(){st.ccy=b.dataset.c;$$('#ccy button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render()}});
-$('#disc').textContent='Retornos totais dos índices, brutos de impostos e taxas. S&P 500 pela cotação do ETF IVVB11 na B3. Ouro e bitcoin: até 2025, preço internacional em dólar convertido pela PTAX; desde 2026, cotação dos ETFs GOLD11 e BITH11 na B3. Média ao ano: retorno composto anualizado do período. Linha d’água: inflação (IPCA) do período; no mês em andamento, aparece quando o IPCA é divulgado. Rentabilidade passada não é garantia de rentabilidade futura. Material informativo, não constitui recomendação de investimento.';
 months();spans();render();
 try{fetch(SRC+'?v='+Math.floor(Date.now()/9e5),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
  if(!j||!j.DATA||!j.DATA.dates||!j.DATA.dates.length)return;
