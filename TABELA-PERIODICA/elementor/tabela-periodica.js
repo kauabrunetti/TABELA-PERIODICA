@@ -33,13 +33,40 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .cmp{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:16px;background:#FAFBFC}
 .cmp[hidden]{display:none}
 .cmp h4{margin:0 0 12px;font-family:var(--head);font-size:17px;font-weight:600;color:var(--ink)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.cc{background:#fff;border:1px solid var(--line);border-top:4px solid;border-radius:12px;padding:14px 16px}
-.cc b{display:block;font-family:var(--head);font-size:15px;font-weight:600;color:var(--ink)}
-.cc strong{display:block;font-family:var(--head);font-size:24px;font-weight:600;margin-top:6px}
-.cc small{display:block;font-size:12.5px;color:var(--soft)}
-.cc ul{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;line-height:1.7;color:var(--txt)}
-.cc em{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.cc,.ic2{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #E3E6EC;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(31,41,78,.06),0 12px 28px -14px rgba(31,41,78,.30);transition:transform .2s ease,box-shadow .2s ease}
+@media (hover:hover){.cc:hover,.ic2:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(31,41,78,.08),0 20px 36px -16px rgba(31,41,78,.40)}}
+.cch,.ich{padding:14px 18px 16px}
+.fam{display:inline-block;font-family:var(--head);font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(255,255,255,.6);border-radius:50px;padding:3px 9px}
+.cch b,.ich b{display:block;font-family:var(--head);font-size:19px;font-weight:600;line-height:1.2;margin-top:9px}
+.ich small{display:block;font-size:12.5px;opacity:.85;margin-top:3px}
+.ich .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:12px;font-size:12.5px;font-weight:500}
+.ich .big em{font-style:normal;font-family:var(--head);font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.ccb,.icb{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}
+.ccb small{font-size:12.5px;color:var(--soft)}
+.ccb strong{font-family:var(--head);font-size:31px;font-weight:700;letter-spacing:-.6px;line-height:1.1;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.pill{align-self:flex-start;font-family:var(--head);font-size:13px;font-weight:600;border-radius:50px;padding:5px 11px}
+.pill.up{background:#E2F3E9;color:#1B7349}.pill.dn{background:#FBE6E3;color:#B0372B}
+.kv{list-style:none;margin:14px 0 0;padding:0;font-size:13.5px}
+.kv li{display:flex;white-space:nowrap;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid #EEF0F4;color:var(--txt)}
+.kv em,.nums em{font-style:normal;font-family:var(--head);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.kv em.up,.nums em.up{color:#1B7349}.kv em.dn,.nums em.dn{color:#B0372B}
+.meter{height:7px;border-radius:7px;background:#EEF0F4;overflow:hidden;margin-top:2px}
+.meter i{display:block;height:100%;border-radius:7px}
+.cc{overflow:visible}.cch{border-radius:15px 15px 0 0}
+.cc.win{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy),0 14px 30px -14px rgba(31,41,78,.45)}
+.cards{padding-top:10px}
+.cc .top{position:absolute;top:-11px;right:14px;z-index:2;background:var(--navy);color:#fff;font-family:var(--head);font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-radius:50px;padding:4px 10px;box-shadow:0 4px 10px -4px rgba(31,41,78,.5)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.icb p{margin:0;font-size:14px;line-height:1.55;color:var(--txt)}
+.icb dl{margin:14px 0 0;font-size:13.5px;line-height:1.5}
+.icb dt{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--soft)}
+.icb dd{margin:3px 0 0;color:var(--txt)}
+.warn{margin-top:12px;background:#FFF5E2;border-left:3px solid #E0A82E;border-radius:8px;padding:9px 12px;font-size:13.5px;line-height:1.5;color:#5B4A1F}
+.warn b{display:block;font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:#9A6B0E;margin-bottom:2px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:16px}
+.nums span{display:flex;flex-direction:column;gap:2px;background:#F5F6F9;border-radius:10px;padding:9px 10px;font-size:11.5px;color:var(--soft);line-height:1.25}
+.nums em{font-size:16px}
 .cmp .ct{margin:18px 0 6px;font-family:var(--head);font-size:13.5px;font-weight:600;color:var(--ink)}
 .cmp svg{width:100%;height:auto;display:block;font-family:var(--body);font-size:12px;fill:#7A8296}
 .cl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:13px;color:var(--txt)}
@@ -64,17 +91,6 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .cchips button i{width:11px;height:11px;border-radius:3px}
 .cchips button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#EEF0F5}
 #info .hs{margin:22px 0 14px;font-size:14px;color:var(--soft)}
-.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.ic2{border:1px solid var(--line);border-top:4px solid;border-radius:12px;padding:14px 16px;background:#fff;display:flex;flex-direction:column}
-.ic2 b{font-family:var(--head);font-size:16px;font-weight:600;color:var(--ink)}
-.ic2 small{font-size:12.5px;color:var(--soft);margin-top:2px}
-.ic2 p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--txt)}
-.ic2 dl{margin:10px 0 0;font-size:13.5px;line-height:1.5}
-.ic2 dt{font-family:var(--head);font-size:11.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--soft);margin-top:8px}
-.ic2 dd{margin:2px 0 0;color:var(--txt)}
-.ic2 .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:14px;font-size:12px;color:var(--soft)}
-.ic2 .nums span{display:flex;flex-direction:column;background:#F6F7F9;border-radius:8px;padding:7px 9px}
-.ic2 .nums em{font-style:normal;font-family:var(--head);font-size:15px;font-weight:600;color:var(--ink)}
 
 #indnote,#note{display:none!important}
 .dl{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--navy);background:transparent;border:1px solid var(--navy);border-radius:50px;padding:7px 18px;cursor:pointer}
@@ -384,8 +400,9 @@ function compare(){
  var ip=ys.map(function(y){return HIST.ipca[HIST.years.indexOf(y)]/100});
  var series=AS.map(function(a){var r=yrRets(a,ys),v=[A0];r.forEach(function(x){v.push(v[v.length-1]*(1+x))});return{a:a,r:r,v:v}});
  var iv=[A0];ip.forEach(function(x){iv.push(iv[iv.length-1]*(1+x))});
- var cards=series.map(function(s){var n=ys.length,tot=s.v[n]/A0-1,best=Math.max.apply(null,s.r),worst=Math.min.apply(null,s.r),neg=s.r.filter(function(x){return x<0}).length,bi=s.r.filter(function(x,k){return x>ip[k]}).length,c=darker(s.a.bg);
-  return '<div class="cc" style="border-top-color:'+c+'"><b>'+s.a.short+'</b><strong style="color:'+c+'">'+brl(s.v[n])+'</strong><small>'+brl(A0)+' investidos no início de '+y0+'</small><ul><li>Acumulado: <em>'+fmt(tot)+'</em></li>'+(n>1?'<li>Média ao ano: <em>'+fmt(Math.pow(1+tot,1/n)-1)+'</em></li><li>Melhor ano: <em>'+fmt(best)+'</em> · pior: <em>'+fmt(worst)+'</em></li><li>Anos com perda: <em>'+neg+' de '+n+'</em></li>':'')+'<li>Ganhou da inflação: <em>'+bi+' de '+n+(n>1?' anos':' ano')+'</em></li></ul></div>'}).join('');
+ var fin=series.map(function(s){return s.v[ys.length]}),best1=series.length>1?fin.indexOf(Math.max.apply(null,fin)):-1;
+ var cards=series.map(function(s,si){var n=ys.length,tot=s.v[n]/A0-1,best=Math.max.apply(null,s.r),worst=Math.min.apply(null,s.r),neg=s.r.filter(function(x){return x<0}).length,bi=s.r.filter(function(x,k){return x>ip[k]}).length,c=darker(s.a.bg),F=FAMILIES[s.a.fam]||{},ud=function(v){return v<0?'dn':'up'};
+  return '<div class="cc'+(si===best1?' win':'')+'">'+(si===best1?'<span class="top">Maior resultado</span>':'')+'<div class="cch" style="background:'+s.a.bg+';color:'+(F.ink||'#1F294E')+'"><span class="fam">'+(F.name||'')+'</span><b>'+s.a.short+'</b></div><div class="ccb"><small>'+brl(A0)+' investidos no início de '+y0+' viraram</small><strong style="color:'+c+'">'+brl(s.v[n])+'</strong><span class="pill '+ud(tot)+'">'+fmt(tot)+' no período</span><ul class="kv">'+(n>1?'<li><span>Média ao ano</span><em class="'+ud(Math.pow(1+tot,1/n)-1)+'">'+fmt(Math.pow(1+tot,1/n)-1)+'</em></li><li><span>Melhor ano</span><em class="up">'+fmt(best)+'</em></li><li><span>Pior ano</span><em class="'+ud(worst)+'">'+fmt(worst)+'</em></li><li><span>Anos com perda</span><em>'+neg+' de '+n+'</em></li>':'')+'<li><span>Acima da inflação</span><em>'+bi+' de '+n+'</em></li></ul><div class="meter" title="Anos em que ganhou da inflação"><i style="width:'+Math.round(bi/n*100)+'%;background:'+c+'"></i></div></div></div>'}).join('');
  var W=800,Hh=280,pl=78,pr=16,pt=14,pb=30,all=[].concat.apply(iv,series.map(function(s){return s.v})),mx=Math.max.apply(null,all),mn=Math.min.apply(null,all);mx*=1.05;mn=Math.min(mn*.95,A0);
  var X=function(i){return pl+(W-pl-pr)*i/ys.length},Y=function(v){return pt+(Hh-pt-pb)*(1-(v-mn)/(mx-mn))};
  var grid='';for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4;grid+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#E8EAEE"/><text x="'+(pl-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+brl(v)+'</text>'}
@@ -414,7 +431,7 @@ function stats(a){var ys=HIST.years.slice(-10),r=yrRets(a,ys),tot=r.reduce(funct
 function info(){
  var AS=ASSETS.filter(hasHist);
  $('#info').innerHTML='<p class="hs">O que é cada investimento da tabela, para que ele serve em uma carteira e o que pede atenção. Números dos últimos 10 anos fechados ('+HIST.years[HIST.years.length-10]+' a '+HIST.years[HIST.years.length-1]+'), em reais.</p><div class="igrid">'+AS.map(function(a){var t=INFO[a.id]||['','',''],s=stats(a),c=darker(a.bg);
-  return '<div class="ic2" style="border-top-color:'+a.bg+'"><b>'+a.short+'</b><small>'+a.index+'</small><p>'+t[0]+'</p><dl><dt>Na carteira</dt><dd>'+t[1]+'</dd><dt>Atenção</dt><dd>'+t[2]+'</dd></dl><div class="nums"><span><em style="color:'+c+'">'+fmt(s.avg)+'</em>média ao ano</span><span><em>'+fmt(s.best)+'</em>melhor ano</span><span><em>'+fmt(s.worst)+'</em>pior ano</span><span><em>'+s.neg+' de '+s.n+'</em>anos com perda</span></div></div>'}).join('')+'</div>';
+  var F=FAMILIES[a.fam]||{},ud=function(v){return v<0?'dn':'up'};return '<div class="ic2"><div class="ich" style="background:'+a.bg+';color:'+(F.ink||'#1F294E')+'"><span class="fam">'+(F.name||'')+'</span><b>'+a.short+'</b><small>'+a.index+'</small><div class="big"><em>'+fmt(s.avg)+'</em>média ao ano em '+s.n+' anos</div></div><div class="icb"><p>'+t[0]+'</p><dl><dt>Na carteira</dt><dd>'+t[1]+'</dd></dl><div class="warn"><b>Atenção</b>'+t[2]+'</div><div class="nums"><span><em class="up">'+fmt(s.best)+'</em>melhor ano</span><span><em class="'+ud(s.worst)+'">'+fmt(s.worst)+'</em>pior ano</span><span><em>'+s.neg+' de '+s.n+'</em>anos com perda</span></div></div></div>'}).join('')+'</div>';
 }
 function chips(){
  var AS=ASSETS.filter(hasHist);
