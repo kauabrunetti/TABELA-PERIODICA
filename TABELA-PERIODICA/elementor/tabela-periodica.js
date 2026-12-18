@@ -27,21 +27,12 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .tright{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .cell.l2 b{white-space:normal;line-height:1.05;font-size:11.5px!important;letter-spacing:-.1px}
 .cell.l2 span{margin-top:2px}
-.cell.mix{background:#fff!important;color:var(--navy)!important;box-shadow:inset 0 0 0 2px var(--navy)}
-.grid.sel .cell.on.mix{box-shadow:inset 0 0 0 2px var(--navy),0 0 0 2px var(--navy)}
 .grid.sel .cell.on.sx{box-shadow:0 0 0 2px #212C40,0 8px 18px -8px rgba(31,41,78,.5)}
 .col.cur{padding-left:8px;margin-left:4px;border-left:1px dashed #D5D8DE}
 .col.cur .hd{background:#FBF6EC}
-.lessons{margin-top:22px}
-.lessons .lt{margin:0 0 10px;font-family:var(--head);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
-.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.lc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
-.lc .ln{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--navy);font-family:var(--head);font-weight:700;font-size:13px;align-items:center;justify-content:center;margin-right:8px}
-.lc b{font-family:var(--head);font-size:15px;font-weight:600;color:var(--ink)}
-.lc p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--txt)}
 .cmp{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:16px;background:#FAFBFC}
 .cmp[hidden]{display:none}
-.cmp h4,.hz h4{margin:0 0 12px;font-family:var(--head);font-size:17px;font-weight:600;color:var(--ink)}
+.cmp h4{margin:0 0 12px;font-family:var(--head);font-size:17px;font-weight:600;color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .cc{background:#fff;border:1px solid var(--line);border-top:4px solid;border-radius:12px;padding:14px 16px}
 .cc b{display:block;font-family:var(--head);font-size:15px;font-weight:600;color:var(--ink)}
@@ -55,15 +46,6 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .cl span{display:inline-flex;align-items:center;gap:6px}
 .cl i{display:inline-block;width:18px;height:3px;border-radius:2px}
 .cl i.ipl{background:repeating-linear-gradient(90deg,#C8473B 0 5px,transparent 5px 9px)}
-.hz{margin-top:36px}
-.hz .hs{margin:0 0 12px;font-size:14px;color:var(--soft)}
-.hzw{overflow-x:auto}
-.hz table{border-collapse:separate;border-spacing:4px;min-width:420px;width:100%;max-width:760px;font-size:13.5px}
-.hz th{font-family:var(--head);font-size:12.5px;font-weight:600;letter-spacing:.5px;color:var(--soft);text-transform:uppercase;padding:4px 6px}
-.hz td{text-align:center;padding:7px 6px;border-radius:6px;color:#212C40;font-variant-numeric:tabular-nums}
-.hz td:first-child{text-align:left;background:transparent;white-space:nowrap;padding-left:0}
-.hz td:first-child i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
-.hz tr.mx td:first-child{font-weight:600}
 .disc2{margin:16px 0 0;font-size:13px;line-height:1.6;color:var(--soft)}
 .tabs{display:flex;gap:2px;margin-top:34px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -222,7 +204,7 @@ var HTML=`
  </div>
  <div class="ind" id="ind"></div>
  <p class="indnote" id="indnote"></p>
- <nav class="tabs" id="tabs"><button data-t="rank">Tabela</button><button data-t="cmp">Simular</button><button data-t="edu">Lições</button><button data-t="info">Investimentos</button></nav>
+ <nav class="tabs" id="tabs"><button data-t="rank">Tabela</button><button data-t="cmp">Simular</button><button data-t="info">Investimentos</button></nav>
  <div class="segrow"><div class="seg" id="seg"></div><button class="dl" id="dl" type="button">Baixar imagem</button></div>
  <div id="p-rank">
  <button class="mm" id="mm" type="button" hidden></button>
@@ -238,7 +220,6 @@ var HTML=`
  </section>
  </div>
  <div id="p-cmp" hidden><div class="amt"><label>Valor inicial <span>R$</span><input id="amt" inputmode="numeric" value="10.000" aria-label="Valor inicial em reais"></label></div><div class="cchips" id="cchips"></div><div class="cmp" id="cmp"></div></div>
- <div id="p-edu" hidden><div class="lessons" id="lessons"></div><section class="hz" id="hz"></section></div>
  <div id="p-info" hidden><div id="info"></div></div>
  <p class="disc2">Rentabilidade passada não representa garantia de rentabilidade futura. Conteúdo educativo, com retornos brutos em reais, sem descontar impostos e taxas; não é recomendação de investimento.</p>
  <div class="sources"><span class="slbl">Fontes</span><div class="slist">
@@ -298,7 +279,7 @@ function fixHist(){if(!HIST||!HIST.ret)return;['GOLD','BTC','ACWI'].forEach(func
 fixHist();
 function hasHist(a){return a.fx||!!HIST.ret[a.id]}
 function tot(a,c){return c.parts.reduce(function(p,q){return p*(1+val(a,q))},1)-1}
-function val(a,c){if(c.parts)return Math.pow(1+tot(a,c),1/c.yrs)-1;if(a.mix){var L=mixSet(c),t=0,wt=0;Object.keys(PESO).forEach(function(f){var F=L.filter(function(x){return x.fam===f});if(!F.length)return;F.forEach(function(x){t+=PESO[f]/F.length*val(x,c)});wt+=PESO[f]});return t/wt}if(c.yr)return hret(a,c.yr);return ret(a,c.i0,c.i1)}
+function val(a,c){if(c.parts)return Math.pow(1+tot(a,c),1/c.yrs)-1;if(c.yr)return hret(a,c.yr);return ret(a,c.i0,c.i1)}
 function ipca(keys){if(!keys.length||keys.some(function(k){return DATA.ipca[k]==null}))return null;return keys.reduce(function(p,k){return p*(1+DATA.ipca[k]/100)},1)-1}
 function idxIn(fn){var r=[];for(var i=1;i<D.length;i++)if(fn(D[i]))r.push(i);return r}
 function win(ids){return{i0:ids[0]-1,i1:ids[ids.length-1]}}
@@ -341,8 +322,8 @@ function columns(){
  return cols;
 }
 var tip=$('#tip'),grid=$('#grid'),board=$('.board'),TOUCH=!!(window.matchMedia&&matchMedia('(hover: none)').matches),COLS=[];
-function fonte(a,c){if(a.mix)return 'Exemplo didático: 50% renda fixa, 10% multimercado, 20% renda variável Brasil, 15% exterior e 5% alternativos, rebalanceada todo ano. Não é recomendação.';var X={GOLD:'Preço internacional do ouro',BTC:'Preço internacional do bitcoin',ACWI:'Índice MSCI ACWI, com dividendos,'}[a.id],E={GOLD:'GOLD11',BTC:'BITH11',ACWI:'ACWI11'}[a.id];if(!X)return a.what+' · índice '+a.index;if(c.yr||c.acc)return X+' em US$, convertido pela PTAX';return 'Cotação do ETF '+E+' na B3'}
-function shown(){return(st.view==='anual'?ASSETS.filter(hasHist):ASSETS).concat([MIX])}
+function fonte(a,c){var X={GOLD:'Preço internacional do ouro',BTC:'Preço internacional do bitcoin',ACWI:'Índice MSCI ACWI, com dividendos,'}[a.id],E={GOLD:'GOLD11',BTC:'BITH11',ACWI:'ACWI11'}[a.id];if(!X)return a.what+' · índice '+a.index;if(c.yr||c.acc)return X+' em US$, convertido pela PTAX';return 'Cotação do ETF '+E+' na B3'}
+function shown(){return st.view==='anual'?ASSETS.filter(hasHist):ASSETS}
 function wlIdx(rows,c){if(c.ipca==null||st.ccy!=='BRL')return -1;var k=0;while(k<rows.length&&rows[k].v>c.ipca)k++;return k}
 function render(){
  var cols=columns(),AS=shown(),N=AS.length;COLS=cols;
@@ -354,13 +335,13 @@ function render(){
   if(c.pending)return '<div class="col pend"><div class="hd">'+c.t+'<small>'+c.s+'</small></div>'+AS.map(function(a){return '<div class="cell pend'+(st.sel.indexOf(a.id)>=0?' on s'+(st.sel.indexOf(a.id)+1):'')+'"><b>'+nm(a)+'</b><span>—</span></div>'}).join('')+(st.ccy==='BRL'?'<div class="ref">Inflação (IPCA)<b>—</b></div>':'')+'</div>';
   var rows=AS.map(function(a){return{a:a,v:val(a,c)}}).sort(function(p,q){return q.v-p.v});c.rows=rows;var w=wlIdx(rows,c);
   var cellArr=rows.map(function(r,k){var inner='<b>'+nm(r.a)+'</b><span>'+fmt(r.v)+'</span>';
-   var si=st.sel.indexOf(r.a.id);return '<div class="cell'+(r.a.mix?' mix':'')+(nm(r.a).length>15?' l2':'')+(si>=0?' on s'+(si<3?si+1:'x'):'')+'" style="background:'+r.a.bg+';color:'+r.a.ink+'" data-id="'+r.a.id+'" data-c="'+ci+'" data-v="'+r.v+'" data-k="'+(k+1)+'">'+inner+'</div>'});var half=Math.ceil(cellArr.length/2);var cells=cellArr.join('');
+   var si=st.sel.indexOf(r.a.id);return '<div class="cell'+(nm(r.a).length>15?' l2':'')+(si>=0?' on s'+(si<3?si+1:'x'):'')+'" style="background:'+r.a.bg+';color:'+r.a.ink+'" data-id="'+r.a.id+'" data-c="'+ci+'" data-v="'+r.v+'" data-k="'+(k+1)+'">'+inner+'</div>'});var half=Math.ceil(cellArr.length/2);var cells=cellArr.join('');
   var ref=st.ccy==='BRL'?'<div class="ref">Inflação (IPCA)<b>'+(c.ipca==null?'—':fmt(c.ipca))+'</b></div>':'';
   return '<div class="col'+(c.sum?' sum':'')+(c.cur?' cur':'')+(c.solo?' solo':'')+(c.partial?' part':'')+'"><div class="hd">'+c.t+'<small>'+c.s+'</small>'+(c.partial?'<em class="run">em andamento</em>':'')+'</div>'+cells+ref+(w>=0?'<i class="wl" data-w="'+w+'"></i>':'')+'</div>';
  }).join('');
  $$('.wl').forEach(function(l){var col=l.parentNode,cs=col.querySelectorAll('.cell'),w=+l.dataset.w;var top=w<cs.length?cs[w].offsetTop-4:cs[cs.length-1].offsetTop+cs[cs.length-1].offsetHeight+1;l.style.top=top+'px'});
  $$('.cell').forEach(function(el){
-  el.onmouseenter=function(){var a=el.dataset.id==='MIX'?MIX:ASSETS.filter(function(x){return x.id===el.dataset.id})[0],c=cols[+el.dataset.c];var extra='';if(c.acc){extra='<br>Acumulado no período: <span class="v">'+fmt(tot(a,c))+'</span>'}
+  el.onmouseenter=function(){var a=ASSETS.filter(function(x){return x.id===el.dataset.id})[0],c=cols[+el.dataset.c];var extra='';if(c.acc){extra='<br>Acumulado no período: <span class="v">'+fmt(tot(a,c))+'</span>'}
    tip.innerHTML='<strong>'+((a.fx&&st.ccy==='USD')?'Real frente ao dólar':a.cls)+'</strong><br>'+fonte(a,c)+'<br>'+c.t.replace('*','')+' · '+c.s+'<br>'+(c.acc?'Média ao ano':'Retorno')+' em R$: <span class="v">'+fmt(+el.dataset.v)+'</span>'+extra+'<br>Posição: '+el.dataset.k+'º de '+N+(c.ipca!=null&&st.ccy==='BRL'?'<br>'+(+el.dataset.v>c.ipca?'Ganhou':'Perdeu')+' da inflação ('+fmt(c.ipca)+')':'');
    var r=el.getBoundingClientRect(),b=board.getBoundingClientRect(),x=r.right-b.left+10;if(x+260>b.width)x=r.left-b.left-262;tip.style.left=Math.max(8,x)+'px';tip.style.top=(r.top-b.top-6)+'px';tip.style.opacity=1;SL=SC.scrollLeft};
   el.onmouseleave=function(){if(!TOUCH)tip.style.opacity=0};
@@ -376,10 +357,10 @@ function render(){
  var hints={semanal:'Semanas de segunda a sexta, cortadas na virada do mês. A última coluna mostra o mês.',mensal:'Uma coluna por mês e o ano acumulado na última. * período em andamento.',acum:'Ranking do ano considerando só meses fechados.',anual:'Uma coluna por ano. * ano em andamento.'};
 
  if(FIRST&&st.tab==='rank'){FIRST=false;var sc0=$('.scroll');requestAnimationFrame(function(){if(sc0.scrollWidth>sc0.clientWidth+20)sc0.scrollLeft=sc0.scrollWidth})}
- legend();segs();tabs();if(st.tab==='cmp')compare();if(st.tab==='edu'){lessons();horizon()}if(st.tab==='info')info();
+ legend();segs();tabs();if(st.tab==='cmp')compare();if(st.tab==='info')info();
 }
 function legend(){
- $('#legend').innerHTML=Object.keys(FAMILIES).map(function(k){return '<div class="lg"><b>'+FAMILIES[k].name+'</b>'+ASSETS.filter(function(a){return a.fam===k}).map(function(a){return '<span><i style="background:'+a.bg+'"></i>'+a.short+'</span>'}).join('')+'</div>'}).join('')+'<div class="lg"><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #1F294E"></i>Carteira diversificada: exemplo didático (50% renda fixa, 10% multimercado, 20% renda variável Brasil, 15% exterior, 5% alternativos)</span></div>';
+ $('#legend').innerHTML=Object.keys(FAMILIES).map(function(k){return '<div class="lg"><b>'+FAMILIES[k].name+'</b>'+ASSETS.filter(function(a){return a.fam===k}).map(function(a){return '<span><i style="background:'+a.bg+'"></i>'+a.short+'</span>'}).join('')+'</div>'}).join('');
 }
 function months(){
  var avail=uniq(D.slice(1).filter(function(x){return x.y===last.y}).map(function(x){return x.m}));
@@ -390,9 +371,6 @@ $$('#view button').forEach(function(b){b.onclick=function(){st.view=b.dataset.v;
 function spans(){var y=last.y,L=[['10','10 anos · '+(y-10)+'–'+y],['5','5 anos · '+(y-5)+'–'+y]];
  $('#spans').innerHTML=L.map(function(o){return '<button data-s="'+o[0]+'" aria-pressed="'+(st.span===o[0])+'">'+o[1]+'</button>'}).join('');
  $$('#spans button').forEach(function(b){b.onclick=function(){st.span=b.dataset.s;spans();render()}})}
-var PESO={rf:.5,fd:.1,rv:.2,in:.15,al:.05};
-var MIX={id:'MIX',short:'Carteira diversificada',cls:'Carteira diversificada (exemplo didático)',mix:true,fam:'mx',bg:'#FFFFFF',ink:'#1F294E',what:'Exemplo didático'};
-function mixSet(c){return c&&c.yr?ASSETS.filter(hasHist):ASSETS}
 function lastIpcaM(y){var ms=uniq(D.slice(1).filter(function(x){return x.y===y}).map(function(x){return x.m})).filter(function(m){return done(y,m)&&DATA.ipca[mk(y,m)]!=null});return ms.length?ms[ms.length-1]:-1}
 function curCol(extra){var y=last.y,lm=lastIpcaM(y),ids=idxIn(function(x){return x.y===y&&(lm<0||x.m<=lm)});if(!ids.length)return null;var w=win(ids),dl=D[w.i1];
  var ms=[];for(var m=0;m<=lm;m++)ms.push(mk(y,m));
@@ -400,41 +378,21 @@ function curCol(extra){var y=last.y,lm=lastIpcaM(y),ids=idxIn(function(x){return
 function darker(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;f=f||.42;return 'rgb('+Math.round(r*(1-f))+','+Math.round(g*(1-f))+','+Math.round(b*(1-f))+')'}
 function brl(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR')}
 function yrRets(a,ys){return ys.map(function(y){return val(a,{yr:y})})}
-function lessons(){
- var ys=HIST.years.slice(-10),AS=ASSETS.filter(hasHist);if(ys.length<10){$('#lessons').innerHTML='';return}
- var champ=ys.map(function(y){return AS.slice().sort(function(p,q){return hret(q,y)-hret(p,y)})[0]});
- var dist=uniq(champ.map(function(a){return a.id})).length,rep=0;for(var i=1;i<champ.length;i++)if(champ[i].id===champ[i-1].id)rep++;
- var pos=ys.map(function(y){var v=val(MIX,{yr:y});return AS.filter(function(a){return hret(a,y)>v}).length+1}),N=AS.length+1;
- var beat=ys.filter(function(y,k){return val(MIX,{yr:y})>HIST.ipca[HIST.years.indexOf(y)]/100}).length;
- var ib=ASSETS.filter(function(a){return a.id==='IBOV'})[0],r=yrRets(ib,ys),l1=r.filter(function(v){return v<0}).length,l5=0,w5=0;
- for(var s=0;s+5<=r.length;s++){w5++;if(r.slice(s,s+5).reduce(function(p,v){return p*(1+v)},1)<1)l5++}
- var L=[['Ninguém fica sempre no topo','Nos últimos 10 anos, '+dist+' investimentos diferentes ficaram em 1º lugar'+(rep===0?', e nenhum repetiu o posto no ano seguinte.':', e o campeão repetiu o posto no ano seguinte só '+rep+(rep>1?' vezes.':' vez.'))],
-  ['Diversificar suaviza o caminho','A carteira diversificada (exemplo) ficou sempre entre a '+Math.min.apply(null,pos)+'ª e a '+Math.max.apply(null,pos)+'ª posição de '+N+' e ganhou da inflação em '+beat+' dos 10 anos.'],
-  ['O prazo faz diferença','A Bolsa Brasil teve perda em '+l1+' dos 10 anos, mas em '+(l5===0?'nenhuma':'só '+l5)+' das '+w5+' janelas de 5 anos.']];
- $('#lessons').innerHTML='<p class="lt">O que os últimos 10 anos ensinam</p><div class="lgrid">'+L.map(function(x,k){return '<div class="lc"><span class="ln">'+(k+1)+'</span><b>'+x[0]+'</b><p>'+x[1]+'</p></div>'}).join('')+'</div>';
-}
-function horizon(){
- var ys=HIST.years.slice(-10);if(ys.length<10){$('#hz').innerHTML='';return}
- var ip=ys.map(function(y){return HIST.ipca[HIST.years.indexOf(y)]/100}),H=[1,3,5,10],AS=ASSETS.filter(hasHist).concat([MIX]);
- function cnt(a,h){var r=yrRets(a,ys),ok=0,n=0;for(var s=0;s+h<=10;s++){n++;var g=r.slice(s,s+h).reduce(function(p,v){return p*(1+v)},1),i=ip.slice(s,s+h).reduce(function(p,v){return p*(1+v)},1);if(g>i)ok++}return[ok,n]}
- function col(t){var a=[244,199,192],b=[143,209,169],c=a.map(function(x,i){return Math.round(x+(b[i]-x)*t)});return 'rgb('+c+')'}
- $('#hz').innerHTML='<h4>Quanto o prazo importa</h4><p class="hs">Em quantos períodos cada investimento ganhou da inflação, conforme o tempo que o dinheiro ficou aplicado ('+ys[0]+' a '+ys[9]+', anos fechados).</p><div class="hzw"><table><thead><tr><th></th>'+H.map(function(h){return '<th>'+h+(h>1?' anos':' ano')+'</th>'}).join('')+'</tr></thead><tbody>'+AS.map(function(a){return '<tr'+(a.mix?' class="mx"':'')+'><td><i style="background:'+a.bg+(a.mix?';box-shadow:inset 0 0 0 2px #1F294E':'')+'"></i>'+a.short+(a.mix?' (exemplo)':'')+'</td>'+H.map(function(h){var c=cnt(a,h);return '<td style="background:'+col(c[0]/c[1])+'">'+(h===10?(c[0]?'Sim':'Não'):c[0]+' de '+c[1])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
-}
 function compare(){
- var box=$('#cmp');chips();var ids=st.sel.length?st.sel:['CDI','IBOV','MIX'],A0=st.amt||10000;
- var ys=HIST.years.slice(-(+st.span)),y0=ys[0],AS=ids.map(function(id){return id==='MIX'?MIX:ASSETS.filter(function(a){return a.id===id})[0]}).filter(Boolean);
+ var box=$('#cmp');chips();var ids=st.sel.length?st.sel:['CDI','IBOV','SPX'],A0=st.amt||10000;
+ var ys=HIST.years.slice(-(+st.span)),y0=ys[0],AS=ids.map(function(id){return ASSETS.filter(function(a){return a.id===id})[0]}).filter(Boolean);
  var ip=ys.map(function(y){return HIST.ipca[HIST.years.indexOf(y)]/100});
  var series=AS.map(function(a){var r=yrRets(a,ys),v=[A0];r.forEach(function(x){v.push(v[v.length-1]*(1+x))});return{a:a,r:r,v:v}});
  var iv=[A0];ip.forEach(function(x){iv.push(iv[iv.length-1]*(1+x))});
- var cards=series.map(function(s){var n=ys.length,tot=s.v[n]/A0-1,best=Math.max.apply(null,s.r),worst=Math.min.apply(null,s.r),neg=s.r.filter(function(x){return x<0}).length,bi=s.r.filter(function(x,k){return x>ip[k]}).length,c=s.a.mix?'#1F294E':darker(s.a.bg);
-  return '<div class="cc" style="border-top-color:'+c+'"><b>'+s.a.short+(s.a.mix?' (exemplo)':'')+'</b><strong style="color:'+c+'">'+brl(s.v[n])+'</strong><small>'+brl(A0)+' investidos no início de '+y0+'</small><ul><li>Acumulado: <em>'+fmt(tot)+'</em></li>'+(n>1?'<li>Média ao ano: <em>'+fmt(Math.pow(1+tot,1/n)-1)+'</em></li><li>Melhor ano: <em>'+fmt(best)+'</em> · pior: <em>'+fmt(worst)+'</em></li><li>Anos com perda: <em>'+neg+' de '+n+'</em></li>':'')+'<li>Ganhou da inflação: <em>'+bi+' de '+n+(n>1?' anos':' ano')+'</em></li></ul></div>'}).join('');
+ var cards=series.map(function(s){var n=ys.length,tot=s.v[n]/A0-1,best=Math.max.apply(null,s.r),worst=Math.min.apply(null,s.r),neg=s.r.filter(function(x){return x<0}).length,bi=s.r.filter(function(x,k){return x>ip[k]}).length,c=darker(s.a.bg);
+  return '<div class="cc" style="border-top-color:'+c+'"><b>'+s.a.short+'</b><strong style="color:'+c+'">'+brl(s.v[n])+'</strong><small>'+brl(A0)+' investidos no início de '+y0+'</small><ul><li>Acumulado: <em>'+fmt(tot)+'</em></li>'+(n>1?'<li>Média ao ano: <em>'+fmt(Math.pow(1+tot,1/n)-1)+'</em></li><li>Melhor ano: <em>'+fmt(best)+'</em> · pior: <em>'+fmt(worst)+'</em></li><li>Anos com perda: <em>'+neg+' de '+n+'</em></li>':'')+'<li>Ganhou da inflação: <em>'+bi+' de '+n+(n>1?' anos':' ano')+'</em></li></ul></div>'}).join('');
  var W=800,Hh=280,pl=78,pr=16,pt=14,pb=30,all=[].concat.apply(iv,series.map(function(s){return s.v})),mx=Math.max.apply(null,all),mn=Math.min.apply(null,all);mx*=1.05;mn=Math.min(mn*.95,A0);
  var X=function(i){return pl+(W-pl-pr)*i/ys.length},Y=function(v){return pt+(Hh-pt-pb)*(1-(v-mn)/(mx-mn))};
  var grid='';for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4;grid+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#E8EAEE"/><text x="'+(pl-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+brl(v)+'</text>'}
  var xl=['início '+y0].concat(ys.map(String)).map(function(t,i){return(ys.length>6&&i%2&&i!==ys.length)?'':'<text x="'+X(i)+'" y="'+(Hh-8)+'" text-anchor="middle">'+t+'</text>'}).join('');
  var line=function(v,c,d){return '<polyline fill="none" stroke="'+c+'" stroke-width="'+(d?2:2.6)+'"'+(d?' stroke-dasharray="5 5"':'')+' stroke-linejoin="round" points="'+v.map(function(x,i){return X(i)+','+Y(x)}).join(' ')+'"/>'};
- var svg='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Evolução do valor investido">'+grid+xl+line(iv,'#C8473B',true)+series.map(function(s){return line(s.v,s.a.mix?'#1F294E':darker(s.a.bg))}).join('')+'</svg>';
- var leg='<div class="cl">'+series.map(function(s){return '<span><i style="background:'+(s.a.mix?'#1F294E':darker(s.a.bg))+'"></i>'+s.a.short+'</span>'}).join('')+'<span><i class="ipl"></i>Inflação (IPCA)</span></div>';
+ var svg='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Evolução do valor investido">'+grid+xl+line(iv,'#C8473B',true)+series.map(function(s){return line(s.v,darker(s.a.bg))}).join('')+'</svg>';
+ var leg='<div class="cl">'+series.map(function(s){return '<span><i style="background:'+darker(s.a.bg)+'"></i>'+s.a.short+'</span>'}).join('')+'<span><i class="ipl"></i>Inflação (IPCA)</span></div>';
  box.innerHTML=(st.sel.length?'':'<p class="hs">Exemplo inicial. Escolha acima os investimentos que quer comparar (quantos quiser).</p>')+'<div class="cards">'+cards+'</div><p class="ct">Quanto '+brl(A0)+' viraram, ano a ano · '+(ys.length>1?ys[0]+'–'+ys[ys.length-1]:ys[0])+' (anos fechados)</p>'+svg+leg+'<p class="hs">Aplicação única, sem aportes ou retiradas. Valores brutos, sem descontar impostos e taxas.</p>';
 }
 var INFO={
@@ -451,20 +409,19 @@ var INFO={
  ACWI:['Ações de grandes e médias empresas de países do mundo inteiro, em reais (ETF ACWI11, índice MSCI ACWI).','Diversificação global ampla em um único investimento.','Oscila com as bolsas do mundo e com o dólar.'],
  USD:['Variação do dólar frente ao real (PTAX).','Proteção em momentos de crise no Brasil.','Sozinho não rende juros e pode cair por vários anos seguidos.'],
  GOLD:['Preço do ouro, em reais.','Reserva de valor e proteção em crises globais.','Não paga renda e oscila com o dólar e o mercado internacional.'],
- BTC:['Preço do bitcoin, em reais.','Exposição a criptoativos, em parcela pequena da carteira.','Volatilidade extrema: já teve quedas de mais de 60% em um ano.'],
- MIX:['Exemplo didático com 50% em renda fixa, 10% em multimercado, 20% em renda variável no Brasil, 15% no exterior e 5% em alternativos (dólar, ouro e bitcoin), dividindo cada parte igualmente e rebalanceando todo início de ano.','Mostra o efeito da diversificação: raramente é a melhor, mas também quase nunca a pior, e o caminho é bem mais estável.','Não é uma recomendação de investimento. A alocação ideal depende do perfil, do prazo e dos objetivos de cada pessoa.']};
+ BTC:['Preço do bitcoin, em reais.','Exposição a criptoativos, em parcela pequena da carteira.','Volatilidade extrema: já teve quedas de mais de 60% em um ano.']};
 function stats(a){var ys=HIST.years.slice(-10),r=yrRets(a,ys),tot=r.reduce(function(p,v){return p*(1+v)},1)-1;return{avg:Math.pow(1+tot,1/r.length)-1,best:Math.max.apply(null,r),worst:Math.min.apply(null,r),neg:r.filter(function(v){return v<0}).length,n:r.length,beat:r.filter(function(v,k){return v>HIST.ipca[HIST.years.indexOf(ys[k])]/100}).length}}
 function info(){
- var AS=ASSETS.filter(hasHist).concat([MIX]);
- $('#info').innerHTML='<p class="hs">O que é cada investimento da tabela, para que ele serve em uma carteira e o que pede atenção. Números dos últimos 10 anos fechados ('+HIST.years[HIST.years.length-10]+' a '+HIST.years[HIST.years.length-1]+'), em reais.</p><div class="igrid">'+AS.map(function(a){var t=INFO[a.id]||['','',''],s=stats(a),c=a.mix?'#1F294E':darker(a.bg);
-  return '<div class="ic2" style="border-top-color:'+(a.mix?'#1F294E':a.bg)+'"><b>'+a.short+(a.mix?' (exemplo)':'')+'</b><small>'+(a.mix?'Exemplo didático':a.index)+'</small><p>'+t[0]+'</p><dl><dt>Na carteira</dt><dd>'+t[1]+'</dd><dt>Atenção</dt><dd>'+t[2]+'</dd></dl><div class="nums"><span><em style="color:'+c+'">'+fmt(s.avg)+'</em>média ao ano</span><span><em>'+fmt(s.best)+'</em>melhor ano</span><span><em>'+fmt(s.worst)+'</em>pior ano</span><span><em>'+s.neg+' de '+s.n+'</em>anos com perda</span></div></div>'}).join('')+'</div>';
+ var AS=ASSETS.filter(hasHist);
+ $('#info').innerHTML='<p class="hs">O que é cada investimento da tabela, para que ele serve em uma carteira e o que pede atenção. Números dos últimos 10 anos fechados ('+HIST.years[HIST.years.length-10]+' a '+HIST.years[HIST.years.length-1]+'), em reais.</p><div class="igrid">'+AS.map(function(a){var t=INFO[a.id]||['','',''],s=stats(a),c=darker(a.bg);
+  return '<div class="ic2" style="border-top-color:'+a.bg+'"><b>'+a.short+'</b><small>'+a.index+'</small><p>'+t[0]+'</p><dl><dt>Na carteira</dt><dd>'+t[1]+'</dd><dt>Atenção</dt><dd>'+t[2]+'</dd></dl><div class="nums"><span><em style="color:'+c+'">'+fmt(s.avg)+'</em>média ao ano</span><span><em>'+fmt(s.best)+'</em>melhor ano</span><span><em>'+fmt(s.worst)+'</em>pior ano</span><span><em>'+s.neg+' de '+s.n+'</em>anos com perda</span></div></div>'}).join('')+'</div>';
 }
 function chips(){
- var AS=ASSETS.filter(hasHist).concat([MIX]);
- $('#cchips').innerHTML=AS.map(function(a){var on=st.sel.indexOf(a.id)>=0;return '<button data-id="'+a.id+'" aria-pressed="'+on+'"><i style="background:'+(a.mix?'#fff':a.bg)+(a.mix?';box-shadow:inset 0 0 0 2px #1F294E':'')+'"></i>'+a.short+'</button>'}).join('');
+ var AS=ASSETS.filter(hasHist);
+ $('#cchips').innerHTML=AS.map(function(a){var on=st.sel.indexOf(a.id)>=0;return '<button data-id="'+a.id+'" aria-pressed="'+on+'"><i style="background:'+a.bg+'"></i>'+a.short+'</button>'}).join('');
  $$('#cchips button').forEach(function(b){b.onclick=function(){var id=b.dataset.id,i=st.sel.indexOf(id);if(i>=0)st.sel.splice(i,1);else st.sel.push(id);render()}});
 }
-function tabs(){$$('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===st.tab);b.onclick=function(){st.tab=b.dataset.t;FIRST=true;tabs();render()}});['rank','cmp','edu','info'].forEach(function(k){$('#p-'+k).hidden=st.tab!==k})}
+function tabs(){$$('#tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===st.tab);b.onclick=function(){st.tab=b.dataset.t;FIRST=true;tabs();render()}});['rank','cmp','info'].forEach(function(k){$('#p-'+k).hidden=st.tab!==k})}
 
 function segs(){var e=$('#seg'),show=st.tab==='rank'||st.tab==='cmp';e.hidden=!show;$('#dl').hidden=st.tab!=='rank';var L=[['1','1 ano'],['3','3 anos'],['5','5 anos'],['10','10 anos']];if(st.tab==='rank')L.push(['m',last.y+' mês a mês']);var cur=st.view==='mensal'?'m':st.span;if(st.tab==='cmp'&&cur==='m')cur=st.span;e.innerHTML='<span>Período</span>'+L.map(function(o){return '<button data-s="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'}).join('');$$('#seg button').forEach(function(b){b.onclick=function(){if(b.dataset.s==='m')st.view='mensal';else{st.view='anual';st.span=b.dataset.s}FIRST=true;render()}})}
 $('#amt').oninput=function(){var v=+this.value.replace(/\D/g,'');st.amt=v>0?v:10000;compare()};
@@ -494,7 +451,7 @@ function imagem(){
    if(c.sum||c.cur){g.strokeStyle='#E8EAEE';g.lineWidth=1;g.beginPath();g.moveTo(x-4,y0+4);g.lineTo(x-4,y0+HH+N*(CH+G)+RH);g.stroke();x+=4}
    if(c.acc){g.fillStyle='#1F294E';rr(g,x+4,y0+4,w-8,HH-8,20);g.fill();g.fillStyle='#fff'}else g.fillStyle='#212C40';
    g.font='600 15px '+HF;g.fillText(c.t,x+w/2,y0+22);g.fillStyle=c.acc?'#CFAF74':'#9DA5B5';g.font='11px '+BF;g.fillText(c.s,x+w/2,y0+37);
-   var rows=c.rows||[];rows.forEach(function(r,k){var cy=y0+HH+k*(CH+G),on=st.sel.indexOf(r.a.id);g.globalAlpha=(st.sel.length&&on<0)?.18:1;g.fillStyle=r.a.bg;rr(g,x,cy,w,CH,8);g.fill();if(r.a.mix){g.lineWidth=2;g.strokeStyle='#1F294E';rr(g,x+1,cy+1,w-2,CH-2,7);g.stroke()}
+   var rows=c.rows||[];rows.forEach(function(r,k){var cy=y0+HH+k*(CH+G),on=st.sel.indexOf(r.a.id);g.globalAlpha=(st.sel.length&&on<0)?.18:1;g.fillStyle=r.a.bg;rr(g,x,cy,w,CH,8);g.fill();
     if(on>=0){g.lineWidth=2;g.strokeStyle=['#1F294E','#B8862F','#7A8296'][on];rr(g,x,cy,w,CH,8);g.stroke()}
     g.fillStyle=r.a.ink;g.font='600 13px '+HF;var nm1=r.a.short,two=g.measureText(nm1).width>w-10;if(two){g.font='600 11.5px '+HF;var sp=nm1.lastIndexOf(' ');g.fillText(nm1.slice(0,sp),x+w/2,cy+14);g.fillText(nm1.slice(sp+1),x+w/2,cy+27)}else g.fillText(nm1,x+w/2,cy+20);g.font='12.5px '+BF;g.fillText((c.acc?fmt(r.v)+' a.a.':fmt(r.v)),x+w/2,two?cy+41:cy+36);g.globalAlpha=1});
    if(c.ipca!=null){var wl=0;while(wl<rows.length&&rows[wl].v>c.ipca)wl++;var ly=y0+HH+wl*(CH+G)-G/2;g.fillStyle='#C8473B';g.fillRect(x-3,ly-1.5,w+6,3)}
