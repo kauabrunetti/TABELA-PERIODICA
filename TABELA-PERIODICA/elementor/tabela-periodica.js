@@ -25,7 +25,9 @@ h2{font-family:var(--head);font-size:50px;font-weight:500;line-height:1.08;color
 .seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .seg[hidden]{display:none}
 .tright{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.cell.l2 b{white-space:normal;line-height:1.05;font-size:11.5px!important;letter-spacing:-.1px}
+.cell b{text-align:center}
+@media (max-width:760px){.col .cell b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.05;text-wrap:balance}.col .cell.l2 b{white-space:nowrap;font-size:11px!important;letter-spacing:-.25px}}
+.cell.l2 b{white-space:normal;line-height:1.05;font-size:11.5px!important;letter-spacing:-.1px;text-align:center}
 .cell.l2 span{margin-top:2px}
 .grid.sel .cell.on.sx{box-shadow:0 0 0 2px #212C40,0 8px 18px -8px rgba(31,41,78,.5)}
 .col.cur{padding-left:8px;margin-left:4px;border-left:1px dashed #D5D8DE}
@@ -350,7 +352,7 @@ function render(){
  grid.innerHTML=pos+cols.map(function(c,ci){
   if(c.pending)return '<div class="col pend"><div class="hd">'+c.t+'<small>'+c.s+'</small></div>'+AS.map(function(a){return '<div class="cell pend'+(st.sel.indexOf(a.id)>=0?' on s'+(st.sel.indexOf(a.id)+1):'')+'"><b>'+nm(a)+'</b><span>—</span></div>'}).join('')+(st.ccy==='BRL'?'<div class="ref">Inflação (IPCA)<b>—</b></div>':'')+'</div>';
   var rows=AS.map(function(a){return{a:a,v:val(a,c)}}).sort(function(p,q){return q.v-p.v});c.rows=rows;var w=wlIdx(rows,c);
-  var cellArr=rows.map(function(r,k){var inner='<b>'+nm(r.a)+'</b><span>'+fmt(r.v)+'</span>';
+  var cellArr=rows.map(function(r,k){var N=nm(r.a),sp=N.lastIndexOf(' '),inner='<b>'+(N.length>15&&sp>0?N.slice(0,sp)+'<br>'+N.slice(sp+1):N)+'</b><span>'+fmt(r.v)+'</span>';
    var si=st.sel.indexOf(r.a.id);return '<div class="cell'+(nm(r.a).length>15?' l2':'')+(si>=0?' on s'+(si<3?si+1:'x'):'')+'" style="background:'+r.a.bg+';color:'+r.a.ink+'" data-id="'+r.a.id+'" data-c="'+ci+'" data-v="'+r.v+'" data-k="'+(k+1)+'">'+inner+'</div>'});var half=Math.ceil(cellArr.length/2);var cells=cellArr.join('');
   var ref=st.ccy==='BRL'?'<div class="ref">Inflação (IPCA)<b>'+(c.ipca==null?'—':fmt(c.ipca))+'</b></div>':'';
   return '<div class="col'+(c.sum?' sum':'')+(c.cur?' cur':'')+(c.solo?' solo':'')+(c.partial?' part':'')+'"><div class="hd">'+c.t+'<small>'+c.s+'</small>'+(c.partial?'<em class="run">em andamento</em>':'')+'</div>'+cells+ref+(w>=0?'<i class="wl" data-w="'+w+'"></i>':'')+'</div>';
