@@ -333,9 +333,8 @@ function columns(){
   cols.push(obj({t:'Acumulado '+yy,s:lm===11?'ano completo':'janeiro a '+MESES[lm].toLowerCase(),sum:true,solo:true,ipca:ipca(closed.map(function(m){return mk(yy,m)}))},win(idxIn(function(x){return x.y===yy&&x.m<=lm}))));
  }else{
   var n=+st.span,ys=HIST.years.slice(-n);
-  ys.forEach(function(hy){cols.push({t:String(hy),s:'ano fechado',yr:hy,ipca:HIST.ipca[HIST.years.indexOf(hy)]/100})});
+  ys.forEach(function(hy){cols.push({t:String(hy),s:'',yr:hy,ipca:HIST.ipca[HIST.years.indexOf(hy)]/100})});
   if(n>1){var ip=cols.reduce(function(p,c){return p*(1+c.ipca)},1);cols.push({t:'Média ao ano',s:ys[0]+'–'+ys[n-1],sum:true,acc:true,yrs:n,parts:cols.slice(),ipca:Math.pow(ip,1/n)-1})}
-  var cc=curCol();if(cc)cols.push(cc);
  }
  return cols;
 }
@@ -365,14 +364,14 @@ function render(){
   el.onmouseleave=function(){if(!TOUCH)tip.style.opacity=0};
   el.onclick=function(){var id=el.dataset.id,ci=el.dataset.c,i=st.sel.indexOf(id);if(i>=0)st.sel.splice(i,1);else{st.sel.push(id)}render();if(TOUCH)setTimeout(function(){var n=grid.querySelector('.cell[data-id="'+id+'"][data-c="'+ci+'"]');if(n&&n.onmouseenter)n.onmouseenter()},60)};
  });
- var titles={semanal:'Semanal · '+MESES[st.month]+' de '+last.y,mensal:last.y+' mês a mês',acum:'Acumulado no ano',anual:(+st.span>1?'Últimos '+st.span+' anos fechados · '+HIST.years[HIST.years.length-st.span]+'–'+HIST.years[HIST.years.length-1]:'Último ano fechado · '+HIST.years[HIST.years.length-1])+' e '+last.y+' em andamento'};
+ var titles={semanal:'Semanal · '+MESES[st.month]+' de '+last.y,mensal:last.y+' mês a mês',acum:'Acumulado no ano',anual:(+st.span>1?'Últimos '+st.span+' anos fechados · '+HIST.years[HIST.years.length-st.span]+'–'+HIST.years[HIST.years.length-1]:'Último ano fechado · '+HIST.years[HIST.years.length-1])};
  $('#mm').textContent=st.view==='anual'?'Ver '+last.y+' mês a mês  →':'←  Voltar aos anos';
  $('#clr').hidden=!st.sel.length;
  $('#wlk').style.display=(st.ccy==='BRL'&&st.view!=='semanal')?'':'none';
  $('#note').textContent=st.view==='anual'?'A coluna Média ao ano considera de '+(last.y-10)+' até '+dm(last)+'/'+last.y+'. Passe o mouse em um bloco para ver o acumulado do período.':'';
  $('#ctxT').textContent=titles[st.view];
- var cu=curCol();$('#ctxS').textContent='Em reais · atualizado em '+dm(last)+'/'+last.y+(cu&&cu.ipca!=null?' · '+last.y+' considerado até '+dm(cu.until)+', último mês com IPCA divulgado':'');
- var hints={semanal:'Semanas de segunda a sexta, cortadas na virada do mês. A última coluna mostra o mês.',mensal:'Uma coluna por mês e o ano acumulado na última. * período em andamento.',acum:'Ranking do ano considerando só meses fechados.',anual:'Uma coluna por ano. * ano em andamento.'};
+ var cu=curCol();$('#ctxS').textContent='Em reais · atualizado em '+dm(last)+'/'+last.y+(st.view==='mensal'&&cu&&cu.ipca!=null?' · '+last.y+' considerado até '+dm(cu.until)+', último mês com IPCA divulgado':'');
+ var hints={semanal:'Semanas de segunda a sexta, cortadas na virada do mês. A última coluna mostra o mês.',mensal:'Uma coluna por mês e o ano acumulado na última. * período em andamento.',acum:'Ranking do ano considerando só meses fechados.',anual:'Uma coluna por ano fechado.'};
 
  if(FIRST&&st.tab==='rank'){FIRST=false;var sc0=$('.scroll');requestAnimationFrame(function(){if(sc0.scrollWidth>sc0.clientWidth+20)sc0.scrollLeft=sc0.scrollWidth})}
  legend();segs();tabs();if(st.tab==='cmp')compare();if(st.tab==='info')info();
